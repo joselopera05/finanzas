@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       ejemplo:
-        description: Enviar un ejemplo con una deuda inventada
+        description: Enviar un ejemplo con pendientes inventados
         type: boolean
         default: false
 permissions:

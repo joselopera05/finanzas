@@ -15,17 +15,15 @@ function calculos() {
   if (!m) throw new Aviso("No encontre los calculos en app.js.");
   return new Function('"use strict";' + m[1] + "\nreturn (datos, config) => { S = datos; C = mergeConfig(config); return avisosHoy(); };")();
 }
-// el texto va cifrado hasta el dispositivo; muestra los 4 mas urgentes
-function mensaje(avisos) {
-  const n = avisos.length; if (!n) return null;
-  const corto = s => s.length > 90 ? s.slice(0, 89) + "…" : s;
-  const l = avisos.slice(0, 4).map(a => n === 1 ? `${corto(a.h)}. ${a.p}` : "• " + corto(a.h));
-  if (n > 4) l.push(`y ${n - 4} más`);
-  return {titulo:n === 1 ? "Tienes 1 pendiente" : `Tienes ${n} pendientes`, texto:l.join("\n")};
+// una notificacion por tipo; la mas urgente se envia de ultima para que quede arriba. El texto va cifrado hasta el dispositivo
+const TIPOS = [["tope","PRESUPUESTO","PRESUPUESTO"],["fondo","APARTAR PARA EL FONDO","APARTAR PARA EL FONDO"],["cobro","POR COBRAR","POR COBRAR"],["deuda","DEUDA POR PAGAR","DEUDAS POR PAGAR"],["pago","PAGO MENSUAL","PAGOS MENSUALES"]];
+function mensajes(avisos) {
+  return TIPOS.map(([k, uno, varios]) => { const l = avisos.filter(a => a.tipo === k).map(a => a.r.length > 110 ? a.r.slice(0, 109) + "…" : a.r); if (!l.length) return null;
+    return {titulo:l.length === 1 ? uno : varios, texto:l.slice(0, 5).concat(l.length > 5 ? [`y ${l.length - 5} más`] : []).join("\n")}; }).filter(Boolean);
 }
-// una deuda inventada para ver como llega el recordatorio, sin tocar los registros
-function ejemplo() { const h = new Date(), p = n => String(n).padStart(2, "0");
-  return {...Object.fromEntries(COLS.map(c => [c, []])), deudas:[{id:"ejemplo", ref:"Ejemplo", monto:50000, fecha:`${h.getFullYear()}-${p(h.getMonth() + 1)}-${p(h.getDate())}`}]}; }
+// pendientes inventados para ver como llegan los recordatorios, sin tocar los registros
+function ejemplo() { const h = new Date(), p = n => String(n).padStart(2, "0"), hoy = `${h.getFullYear()}-${p(h.getMonth() + 1)}-${p(h.getDate())}`;
+  return {...Object.fromEntries(COLS.map(c => [c, []])), fijos:[{id:"e1", nombre:"Claude", monto:62000, dia:h.getDate()}], cobros:[{id:"e2", persona:"Ana", monto:20000, fechaEsperada:hoy}], deudas:[{id:"e3", quien:"Carlos", monto:50000, fecha:hoy}]}; }
 function conectar() {
   if (process.env.FIRESTORE_EMULATOR_HOST) return initializeApp({projectId:"demo-fin"});
   if (!process.env.FIREBASE_LLAVE) throw new Aviso("Falta el secreto FIREBASE_LLAVE en GitHub.");
@@ -52,10 +50,11 @@ async function main() {
     let datos = {};
     if (manual && process.env.EJEMPLO === "true") datos = ejemplo();
     else await Promise.all(COLS.map(async c => { datos[c] = (await u.collection(c).get()).docs.map(d => ({...d.data(), id:d.id})); }));
-    const msg = mensaje(revisar(datos, (await u.get()).data())) || (manual ? {titulo:"Recordatorio de prueba", texto:"Todo funciona. No tienes nada pendiente."} : null);
-    if (!msg) continue;
+    const msgs = mensajes(revisar(datos, (await u.get()).data()));
+    if (!msgs.length && manual) msgs.push({titulo:"RECORDATORIO DE PRUEBA", texto:"Todo funciona. No tienes nada pendiente."});
+    if (!msgs.length) continue;
     for (const d of disp) {
-      try { await webpush.sendNotification(JSON.parse(d.data().sub), JSON.stringify(msg), {vapidDetails:{subject:SITIO, ...k}, TTL:43200, urgency:"high", timeout:20000}); enviados++; }
+      try { const sub = JSON.parse(d.data().sub); for (const m of msgs) await webpush.sendNotification(sub, JSON.stringify(m), {vapidDetails:{subject:SITIO, ...k}, TTL:43200, urgency:"high", timeout:20000}); enviados++; }
       catch (e) { if (e.statusCode === 404 || e.statusCode === 410) { await d.ref.delete(); caducados++; } else { fallos++; console.log("Un envio fallo. Codigo:", e.statusCode || "sin respuesta"); } }
     }
   }
@@ -64,4 +63,4 @@ async function main() {
   if (fallos && !enviados) throw new Aviso("No se pudo enviar a ningun dispositivo.");
 }
 if (require.main === module) main().then(() => process.exit(0), e => { console.error(e instanceof Aviso ? e.message : "Error al conectar con Firebase. Codigo: " + (e && e.code || "desconocido")); process.exit(1); });
-module.exports = {calculos, mensaje, ejemplo};
+module.exports = {calculos, mensajes, ejemplo};
