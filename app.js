@@ -140,13 +140,13 @@ function ensurePeriodos() { let ch = false;
     C.periodos = clean; ch = true; }
   if (modoAt(today()) !== C.modo) { C.periodos = C.periodos.filter(p => p.desde !== today()).concat({desde:today(), modo:C.modo}).sort((a, b) => a.desde < b.desde ? -1 : 1); ch = true; }
   return ch; }
-function setModo(md) { if (md === C.modo) return; C.modo = md; const t0 = today();
+function setModo(md) { if (md === C.modo) return; const t0 = today(), prev0 = JSON.parse(JSON.stringify({modo:C.modo, periodos:C.periodos || [], modoMes:C.modoMes || {}})); C.modo = md;
   let ps = (C.periodos || []).filter(p => p.desde !== t0);
   const prev = ps.filter(p => p.desde < t0).pop();
   if (!prev || prev.modo !== md) ps = ps.concat({desde:t0, modo:md});
   C.periodos = ps.sort((a, b) => a.desde < b.desde ? -1 : 1);
   C.modoMes = Object.assign({}, C.modoMes, {[curM()]:md}); saveConfig();
-  toast(md === "semestre" ? "Desde hoy estás Estudiando: se usa ese presupuesto." : "Desde hoy estás de Vacaciones: se usa ese presupuesto."); }
+  undoToast(md === "semestre" ? "Ahora estás estudiando." : "Ahora estás de vacaciones.", () => { Object.assign(C, prev0); saveConfig(); toast("Cambio de época deshecho."); }); }
 function epocaStats() {
   const t0 = today(), first = S.movs.reduce((a, x) => !a || x.fecha < a ? x.fecha : a, "");
   const out = {vacaciones:{dias:0, movs:[]}, semestre:{dias:0, movs:[]}};
@@ -374,6 +374,8 @@ new MutationObserver(ms => { const s = new Set();
 mayusEn(document.body);
 let toastT;
 function toast(msg) { const e = $("toast"); e.textContent = msg; e.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => e.style.display = "none", 2600); }
+function undoToast(msg, undo) { const e = $("toast"); e.innerHTML = `<span>${esc(msg)}</span><button type="button" class="undo">Deshacer</button>`; e.style.display = "flex"; clearTimeout(toastT);
+  e.querySelector(".undo").addEventListener("click", () => { e.style.display = "none"; undo(); }); toastT = setTimeout(() => e.style.display = "none", 7000); }
 function note(msg) { const n = $("notice"); n.textContent = msg; n.classList.toggle("show", !!msg); }
 async function copyText(txt, okMsg) {
   try { await navigator.clipboard.writeText(txt); toast(okMsg); return true; }
@@ -1986,8 +1988,12 @@ document.addEventListener("click", async e => {
       const {precioReal, fechaCompra, conAhorro, gasto, ...rest} = a; await store.save("antojos", Object.assign(rest, {estado:"pendiente"})); toast("Compra deshecha."); } catch (er) { toast("No se pudo deshacer todo."); } return; }
   const rs = e.target.closest("[data-restaurar]"); if (rs) { const a = S.antojos.find(x => x.id === rs.dataset.restaurar); if (a && store) { const {fechaArchivo, ...rest} = a; await store.save("antojos", Object.assign(rest, {estado:"pendiente"})); } return; }
 });
-$("epoca-btn").addEventListener("click", async () => { const nx = C.modo === "semestre" ? "vacaciones" : "semestre";
-  if (await ask(`¿Cambiar a ${nx === "semestre" ? "Estudiando" : "Vacaciones"} desde hoy? Se usa el presupuesto de esa época y lo que registres desde hoy cuenta para ella.`)) setModo(nx); });
+// ventana corta: un toque cambia de época y se puede deshacer
+$("epoca-btn").addEventListener("click", () => {
+  document.querySelectorAll("#ep-opts [data-ep]").forEach(b => { const m = b.dataset.ep, on = m === C.modo, p = C.cats.reduce((s, c) => s + N((C.pres[m] || {})[c.id]), 0);
+    b.setAttribute("aria-pressed", String(on)); b.querySelector(".pr").textContent = p ? money(p) : "Sin presupuesto"; b.querySelector(".act").textContent = on ? "Época actual" : ""; });
+  openSheet("sh-epoca"); });
+$("ep-opts").addEventListener("click", e => { const b = e.target.closest("[data-ep]"); if (!b || !store) return; closeSheet("sh-epoca"); setModo(b.dataset.ep); });
 $("sec-open").addEventListener("click", () => openSheet("sh-secs"));
 $("ah-open").addEventListener("click", () => openSheet("sh-ahaj"));
 $("ahcat-new").addEventListener("click", () => openAhCat(null));
