@@ -12,8 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script src="tema.js?v=24"></script>
-<link rel="stylesheet" href="styles.css?v=24">
+<script src="tema.js?v=25"></script>
+<link rel="stylesheet" href="styles.css?v=25">
 </head>
 <body data-view="hoy">
 <main id="login" class="card"><h1>Finanzas</h1>
@@ -119,7 +119,7 @@
         <div class="fin-g"><svg role="img" tabindex="0"></svg></div>
         <div class="fin-l"><span><i></i><span class="l1"></span></span><span><i class="p"></i><span class="l2"></span></span></div>
       </div>
-      <div class="card s8 hero tall2">
+      <div class="card s12 hero">
         <div class="h-row"><h2>Gastos del mes</h2><span id="g-filter"></span></div>
         <div class="gm-h" id="g-tot-h"></div>
         <div class="seg gm-v" id="g-ver" role="group" aria-label="Ver"><button type="button" data-ver="cat" aria-pressed="true">Categorías</button><button type="button" data-ver="mov" aria-pressed="false">Movimientos</button></div>
@@ -128,12 +128,12 @@
         <input class="inp sm" id="g-q" type="search" placeholder="Buscar: tinto, pasaje, almuerzo…" aria-label="Buscar gasto">
         <div id="g-list" style="margin-top:6px"></div></div>
       </div>
-      <div class="card s4">
+      <div class="card s6">
         <div class="h-row"><h2>Pagos mensuales</h2><button class="ico btn small" type="button" id="fijo-add" aria-label="Agregar pago mensual" title="Agregar pago mensual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <div id="fijos-tot" class="muted" style="font-size:13px;font-weight:600;margin-top:10px"></div>
         <div class="list" id="fijos-list"></div>
       </div>
-      <div class="card s12 deudas-card">
+      <div class="card s6 deudas-card">
         <div class="h-row"><h2>Deudas</h2><button class="ico btn small" type="button" id="deuda-add" aria-label="Agregar deuda" title="Agregar deuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <div id="deudas-tot" class="deudas-tot"></div>
         <div class="deudas-grid" id="deudas-list"></div>
@@ -637,8 +637,8 @@
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-auth-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
-<script src="config.js?v=24"></script>
-<script src="app.js?v=24"></script>
+<script src="config.js?v=25"></script>
+<script src="app.js?v=25"></script>
 
 </body>
 </html>
