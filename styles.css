@@ -1235,3 +1235,9 @@ html[data-theme="dark"] :is(.pill.bad,.av.bad strong,.caja-warn){color:#FF7D80!i
 .tp-sw:checked{background:var(--green)}.tp-sw:checked::after{transform:translateX(20px)}
 .tp-del{border:0;background:transparent;color:var(--red-ink);font-size:15px;font-weight:500;min-height:44px;padding:0}
 #tp-copiar{display:block;margin-top:12px;min-height:44px}#tp-copiar.hide{display:none}
+/* bolita con la i: explica al pasar el cursor o al tocar */
+.con-i{display:flex;align-items:center;gap:8px;min-width:0}
+.ayuda-i{position:relative;width:20px;height:20px;flex:none;border:0;border-radius:50%;padding:0;background:var(--fill);color:var(--muted);display:grid;place-items:center;cursor:help}
+.ayuda-i svg{width:15px;height:15px;pointer-events:none}
+.ayuda-i::after{content:"";position:absolute;inset:-12px}
+.ayuda-i:hover,.ayuda-i:focus-visible{background:var(--blue);color:#fff}

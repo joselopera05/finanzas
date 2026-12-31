@@ -538,11 +538,12 @@ function vDonut(el, items, centerLab) {
     h("div", {className:"dl-list"}, items.map((x, i) => h("div", {key:i}, h("i", {style:{background:x.c}}), h("span", null, x.l), h("b", null, money(x.v)), h("span", {className:"p"}, Math.round(x.v / total * 100) + "%"))))));
 }
 const tip = $("tip");
-document.addEventListener("pointerover", e => { const t = e.target.closest && e.target.closest("[data-tip]"); if (!t) { tip.style.display = "none"; return; }
+const verTip = e => { const t = e.target.closest && e.target.closest("[data-tip]"); if (!t) { tip.style.display = "none"; return; }
   tip.textContent = t.getAttribute("data-tip"); tip.style.display = "block";
   const r = t.getBoundingClientRect(); const tw = tip.offsetWidth;
   tip.style.left = Math.min(window.innerWidth - tw - 8, Math.max(8, r.left + r.width / 2 - tw / 2)) + "px";
-  tip.style.top = Math.max(8, r.top - tip.offsetHeight - 8) + "px"; });
+  tip.style.top = Math.max(8, r.top - tip.offsetHeight - 8) + "px"; };
+["pointerover", "focusin"].forEach(k => document.addEventListener(k, verTip));
 document.addEventListener("scroll", () => tip.style.display = "none", {passive:true});
 
 // ---------- filas ----------
