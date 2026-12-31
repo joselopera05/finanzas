@@ -12,8 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script src="tema.js?v=22"></script>
-<link rel="stylesheet" href="styles.css?v=22">
+<script src="tema.js?v=23"></script>
+<link rel="stylesheet" href="styles.css?v=23">
 </head>
 <body data-view="hoy">
 <main id="login" class="card"><h1>Finanzas</h1>
@@ -113,6 +113,12 @@
   <!-- GASTOS -->
   <section id="view-gastos" class="view" aria-label="Gastos">
     <div class="bento">
+      <div class="card s12 fin gas" id="g-fin">
+        <div class="fin-h"><div class="fin-i"><div class="fin-t"></div><div class="fin-v"></div><div class="fin-d"><span class="fin-c dl"></span><span class="fin-s"></span></div></div>
+          <div class="seg fin-r" role="group" aria-label="Período"><button type="button" data-r="sem" aria-pressed="false">7 días</button><button type="button" data-r="mes" aria-pressed="true">Mes</button><button type="button" data-r="ano" aria-pressed="false">Año</button></div></div>
+        <div class="fin-g"><svg role="img" tabindex="0"></svg></div>
+        <div class="fin-l"><span><i></i><span class="l1"></span></span><span><i class="p"></i><span class="l2"></span></span></div>
+      </div>
       <div class="card s4 tot-card">
         <div class="h-row"><select class="inp sm" id="g-mes" aria-label="Mes"></select><button class="ico btn small" type="button" data-new="gasto" aria-label="Registrar gasto" title="Registrar gasto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <div class="big-tot sm"><div><div class="l">Te salió</div><div class="v" id="g-tot"></div></div></div>
@@ -141,6 +147,12 @@
   <!-- INGRESOS -->
   <section id="view-ingresos" class="view" aria-label="Ingresos">
     <div class="bento">
+      <div class="card s12 fin ing" id="i-fin">
+        <div class="fin-h"><div class="fin-i"><div class="fin-t"></div><div class="fin-v"></div><div class="fin-d"><span class="fin-c dl"></span><span class="fin-s"></span></div></div>
+          <div class="seg fin-r" role="group" aria-label="Período"><button type="button" data-r="sem" aria-pressed="false">7 días</button><button type="button" data-r="mes" aria-pressed="true">Mes</button><button type="button" data-r="ano" aria-pressed="false">Año</button></div></div>
+        <div class="fin-g"><svg role="img" tabindex="0"></svg></div>
+        <div class="fin-l"><span><i></i><span class="l1"></span></span><span><i class="p"></i><span class="l2"></span></span></div>
+      </div>
       <div class="card s4 tot-card">
         <div class="h-row"><select class="inp sm" id="i-mes" aria-label="Mes"></select><button class="ico btn small" type="button" data-new="ingreso" aria-label="Registrar ingreso" title="Registrar ingreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <div class="big-tot sm"><div><div class="l">Te entró</div><div class="v" id="i-tot"></div></div></div>
@@ -630,8 +642,8 @@
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-auth-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
-<script src="config.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<script src="config.js?v=23"></script>
+<script src="app.js?v=23"></script>
 
 </body>
 </html>

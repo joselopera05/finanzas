@@ -759,9 +759,79 @@ async function pagarDeuda(d) { if (!store || deudaPagada(d)) return;
   try { await store.save("movs", {id:gid, tipo:"gasto", monto:N(d.monto), cat, concepto:"Deuda: " + deudaTxt(d), bolsillo:C.ult.bolsillo, metodo:C.ult.metodo, fecha:today(), deuda:d.id, creado:Date.now()});
     await store.save("deudas", Object.assign({}, d, {pagada:true, pagoId:gid, pagadaEl:today()})); toast(`Pagaste ${money(N(d.monto))}. Quedó como gasto.`); }
   catch (e) { toast("No se pudo guardar."); } }
+// ---------- gráfica de Gastos e Ingresos (acumulado, período anterior y barras por día) ----------
+const FIN = {gasto:{el:"g-fin", r:"mes"}, ingreso:{el:"i-fin", r:"mes"}};
+function finDatos(tipo, r, m, cat) {
+  const hoy = today(), prevM = addM(m, -1), y = +m.slice(0, 4), ref = m === curM() ? hoy : m + "-" + pad(daysInM(m));
+  const P = r === "sem" ? {ini:addD(ref, -6), n:7, pi:addD(ref, -13), pn:7, nom:m === curM() ? "Últimos 7 días" : "Última semana de " + mesL(m), ant:"7 días anteriores"}
+    : r === "mes" ? {ini:m + "-01", n:daysInM(m), pi:prevM + "-01", pn:daysInM(prevM), nom:mesL(m), ant:mesL(prevM)}
+    : {ini:y + "-01-01", n:diffD(y + "-01-01", y + "-12-31") + 1, pi:(y - 1) + "-01-01", pn:diffD((y - 1) + "-01-01", (y - 1) + "-12-31") + 1, nom:String(y), ant:String(y - 1)};
+  const dia = Array(P.n).fill(0), an = Array(P.n).fill(0); let ult = 0;
+  S.movs.forEach(x => { if (x.tipo !== tipo || !x.fecha || (cat && (catById(x.cat) ? x.cat : "otros") !== cat)) return;
+    const i = diffD(P.ini, x.fecha), j = diffD(P.pi, x.fecha);
+    if (i >= 0 && i < P.n) { dia[i] += N(x.monto); ult = Math.max(ult, i); } else if (j >= 0 && j < P.pn) an[Math.min(j, P.n - 1)] += N(x.monto); });
+  const hoyI = diffD(P.ini, hoy), sum = l => { let s = 0; return l.map(v => s += v); };
+  P.hasta = hoyI >= P.n - 1 ? P.n - 1 : Math.max(hoyI, ult, 0); P.vivo = hoyI >= 0 && hoyI < P.n;
+  return Object.assign(P, {dia, ac:sum(dia), aa:sum(an), hayAnt:an.some(v => v)}); }
+function finPinta(tipo, anima) {
+  const F = FIN[tipo], el = $(F.el), svg = el.querySelector("svg"), W = Math.round(svg.parentElement.clientWidth); if (!W) return;
+  const m = $(tipo === "gasto" ? "g-mes" : "i-mes").value || curM(), cat = tipo === "gasto" ? gCat : "", d = finDatos(tipo, F.r, m, cat);
+  const sig = [F.r, m, cat, cat && catName(cat), W, d.hasta, d.dia, d.aa].join("|"); if (sig === F.sig) return;
+  const clave = [F.r, m, cat].join("|"); anima = anima || clave !== F.clave; F.clave = clave; F.sig = sig; F.d = d; F.cat = cat;
+  el.querySelectorAll(".fin-r button").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === F.r));
+  const H = W < 560 ? 214 : 244, L = 4, R = 52, T = 10, hb = 32, yb = H - 22, y0 = yb - hb - 12, cw = (W - L - R) / d.n, X = i => L + (i + .5) * cw;
+  const mx = Math.max(d.ac[d.hasta], d.hayAnt ? d.aa[d.n - 1] : 0) || 1e5, pw = Math.pow(10, Math.floor(Math.log10(mx / 2))), st = [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10].find(k => k * pw >= mx / 2 * .9999) * pw, top = st * 2, Y = v => y0 - v / top * (y0 - T);
+  let g = "";
+  for (let v = 0; v <= top + 1; v += st) g += `<line class="gr" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${W - R + 8}" y="${Y(v) + 4}">${esc(shortM(v))}</text>`;
+  // fechas
+  const ini = parse(d.ini), fe = i => { const x = new Date(ini); x.setDate(x.getDate() + i); return x; };
+  if (F.r === "ano") { for (let k = 0; k < 12; k++) { if (W < 560 && k % 2) continue; const i = diffD(d.ini, d.nom + "-" + pad(k + 1) + "-01"); g += `<text x="${X(i + 15)}" y="${H - 5}" text-anchor="middle">${esc(cap(MES[k]))}</text>`; } }
+  else for (let i = 0; i < d.n; i += F.r === "sem" ? 1 : 7) { const f = fe(i); g += `<text x="${X(i)}" y="${H - 5}" text-anchor="middle">${F.r === "sem" ? esc(cap(DIAS[f.getDay()]) + (W < 560 ? "" : " " + f.getDate())) : f.getDate()}</text>`; }
+  // barras: por día, o por mes en el año
+  const bs = F.r === "ano" ? Array.from({length:12}, (_, k) => { const a = diffD(d.ini, d.nom + "-" + pad(k + 1) + "-01"), n = daysInM(d.nom + "-" + pad(k + 1)); return {a, n, v:d.dia.slice(a, a + n).reduce((s, v) => s + v, 0)}; }) : d.dia.map((v, a) => ({a, n:1, v}));
+  const bm = Math.max(...bs.map(b => b.v), 1); F.bs = bs;
+  bs.forEach((b, k) => { const w = Math.min(24, b.n * cw - 2), h = b.v ? Math.max(2, b.v / bm * hb) : 0; if (h) g += `<path class="fb" data-k="${k}" style="animation-delay:${Math.round(k / bs.length * 450)}ms" d="${topRound(L + (b.a + b.n / 2) * cw - w / 2, yb - h, w, h, Math.min(4, w / 2))}"/>`; });
+  g += `<line class="gr" x1="${L}" x2="${W - R}" y1="${yb}" y2="${yb}"/>`;
+  if (d.hayAnt) g += `<path class="fa" d="${smoothPath(d.aa.map((v, i) => [X(i), Y(v)]))}"/>`;
+  const pt = d.ac.slice(0, d.hasta + 1).map((v, i) => [X(i), Y(v)]); if (pt.length === 1) pt.unshift([L, y0]);
+  const ln = smoothPath(pt), fx = X(d.hasta), fy = Y(d.ac[d.hasta]), id = "fin-" + tipo;
+  g = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>` + g
+    + `<path class="fr" d="${ln}L${fx} ${y0}L${pt[0][0]} ${y0}Z" fill="url(#${id})"/><path class="fl" pathLength="1" d="${ln}"/>${d.vivo ? `<circle class="fp" cx="${fx}" cy="${fy}" r="5"/>` : ""}<circle class="fd" cx="${fx}" cy="${fy}" r="5"/>`
+    + `<g class="fx"><line y1="${T}" y2="${yb}"/><circle class="xa" r="4"/><circle class="xd" r="5.5"/></g>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.innerHTML = g;
+  svg.classList.remove("an"); if (anima) { void svg.getBoundingClientRect(); svg.classList.add("an"); }
+  F.g = {X, Y, L, cw}; F.i = null; finTexto(tipo, null, anima);
+  svg.setAttribute("aria-label", `${tipo === "gasto" ? "Gastos" : "Ingresos"} acumulados, ${d.nom}: ${money(d.ac[d.hasta])}. Usa las flechas para ver cada día.`); }
+function finTexto(tipo, i, anima) {
+  const F = FIN[tipo], d = F.d, q = s => $(F.el).querySelector(s), fin = i == null, k = fin ? d.hasta : i, v = d.ac[k], a = d.aa[k];
+  const f = parse(addD(d.ini, k)), pre = F.cat ? catName(F.cat) + " · " : "";
+  q(".fin-t").textContent = pre + (fin ? d.nom : cap(fD(iso(f))));
+  const b = q(".fin-v"); cancelAnimationFrame(F.af);
+  if (anima && !matchMedia("(prefers-reduced-motion:reduce)").matches) { const t0 = performance.now(), paso = t => { const p = Math.min(1, Math.max(0, (t - t0) / 650)); b.textContent = money(Math.round(v * (1 - Math.pow(1 - p, 3)))); if (p < 1) F.af = requestAnimationFrame(paso); }; paso(t0); F.af = requestAnimationFrame(paso); }
+  else b.textContent = money(v);
+  const c = q(".fin-c"), s = q(".fin-s");
+  c.classList.toggle("hide", !fin || !a);
+  if (fin && a) { const p = Math.round((v - a) / a * 100), bien = tipo === "gasto" ? p < 0 : p > 0; c.className = "fin-c dl " + (p ? bien ? "up" : "down" : "n"); c.textContent = (p > 0 ? "▲ " : p < 0 ? "▼ " : "") + Math.abs(p) + "%"; }
+  if (fin) s.textContent = d.hayAnt ? "Vs. " + (F.r === "sem" ? "los " : "") + d.ant + (d.hasta < d.n - 1 ? " a esta fecha" : "") : "";
+  else { const bk = F.bs.find(x => k >= x.a && k < x.a + x.n); s.textContent = `${F.r === "ano" ? "Ese mes" : "Ese día"}: ${money(bk.v)}` + (d.hayAnt ? ` · ${d.ant}: ${money(a)}` : ""); }
+  q(".fin-l").classList.toggle("hide", !d.hayAnt); q(".l1").textContent = d.nom; q(".l2").textContent = d.ant; }
+function finMira(tipo, i) {
+  const F = FIN[tipo], svg = $(F.el).querySelector("svg"); if (!F.d) return; if (i != null) i = Math.max(0, Math.min(F.d.hasta, i)); if (i === F.i) return; F.i = i;
+  svg.classList.toggle("mira", i != null); if (i != null) { const x = F.g.X(i), l = svg.querySelector(".fx line"), p = svg.querySelector(".xd"), o = svg.querySelector(".xa");
+    l.setAttribute("x1", x); l.setAttribute("x2", x); p.setAttribute("cx", x); p.setAttribute("cy", F.g.Y(F.d.ac[i])); o.setAttribute("cx", x); o.setAttribute("cy", F.g.Y(F.d.aa[i])); o.style.display = F.d.hayAnt ? "" : "none"; }
+  svg.querySelectorAll(".fb").forEach(b => { const k = F.bs[b.dataset.k]; b.classList.toggle("on", i != null && i >= k.a && i < k.a + k.n); });
+  finTexto(tipo, i); }
+Object.keys(FIN).forEach(tipo => { const F = FIN[tipo], el = $(F.el), svg = el.querySelector("svg");
+  const en = e => { if (F.g) finMira(tipo, Math.floor((e.clientX - svg.getBoundingClientRect().left - F.g.L) / F.g.cw)); }, sale = () => finMira(tipo, null);
+  svg.addEventListener("pointermove", en); svg.addEventListener("pointerdown", en); ["pointerleave", "pointercancel", "blur"].forEach(k => svg.addEventListener(k, sale));
+  svg.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") sale(); });
+  svg.addEventListener("keydown", e => { const s = {ArrowLeft:-1, ArrowRight:1}[e.key]; if (e.key === "Escape") sale(); if (!s || !F.d) return; e.preventDefault(); finMira(tipo, (F.i == null ? F.d.hasta + (s < 0 ? 1 : 0) : F.i) + s); });
+  el.querySelector(".fin-r").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) { F.r = b.dataset.r; finPinta(tipo, true); } });
+  if (window.ResizeObserver) new ResizeObserver(() => finPinta(tipo)).observe(svg.parentElement); });
 function renderGastos() {
   renderDeudas();
   if (!editing($("g-mes"))) fillSelect($("g-mes"), mesOpts(), true);
+  finPinta("gasto");
   const m = $("g-mes").value || curM(), t = tot(movsMes(m)), pt = presTotal(m);
   $("g-tot").textContent = money(t.gas);
   const rp = realPres(m, t);
@@ -832,6 +902,7 @@ function renderPres() {
 // ---------- INGRESOS ----------
 function renderIngresos() {
   if (!editing($("i-mes"))) fillSelect($("i-mes"), mesOpts(), true);
+  finPinta("ingreso");
   const m = $("i-mes").value || curM(), t = tot(movsMes(m));
   $("i-tot").textContent = money(t.ing);
   $("i-tot-h").innerHTML = t.ing ? `Ahorraste ${money(t.ahoN)} (${pctN(t.ahoN, t.ing)}%)<br>Fondo: ${fondoPct()}% de cada ingreso que se ahorra` : "";
