@@ -1353,3 +1353,21 @@ body:is(.sin-sesion,.espera)>.tuerca{display:none!important}
 @media (max-width:859px) and (prefers-contrast:more){nav.tabs-bottom{background:var(--surface)!important;box-shadow:0 0 0 1px var(--muted)!important}}
 /* los 4 botones de Hoy, un poco mas grandes en el celular */
 @media (max-width:859px){#view-hoy .qa{margin-top:-4px}#view-hoy .qbtn{min-height:62px!important;border-radius:18px!important}#view-hoy .qbtn .qi{width:40px;height:40px}#view-hoy .qbtn .qi svg{width:21px;height:21px}}
+/* Hoy en celular: deudas, por cobrar, pagos mensuales y plata semanal de a dos */
+@media (max-width:859px){
+#view-hoy .bento > .dc-card,#view-hoy .bento > .sem-card{grid-column:span 1;padding:12px 11px;min-width:0}
+#view-hoy .dc-card h2,#view-hoy .sem-card h2{font-size:clamp(12.5px,3.65vw,15px);line-height:1.2;letter-spacing:-.02em}
+#view-hoy .dc-card .h-row{gap:4px;min-height:28px}
+#view-hoy .dc-card .h-row .btn.small{width:28px;padding:0;flex:none}
+#view-hoy .dc-r{align-items:flex-start;gap:6px}
+#view-hoy .dc-r b,#view-hoy .dc-r small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.3}
+#view-hoy .dc-r .v{display:flex;flex-direction:column;align-items:flex-end;gap:4px;line-height:1.3}
+#view-hoy .dc-r .v .btn{margin-left:0!important}
+#view-hoy .dc-r small{-webkit-line-clamp:3}
+#view-hoy .sem-card .h-row{flex-direction:column;align-items:flex-start;gap:3px}#view-hoy .sem-card .h-row h2{min-height:0}
+#view-hoy #sem-rg{font-size:11px!important;line-height:14px}
+#view-hoy .sem-big b{font-size:22px;line-height:27px}
+#view-hoy .sem-nums{gap:10px;justify-content:space-between;flex-wrap:wrap}#view-hoy .sem-nums b{font-size:14px;line-height:18px}#view-hoy .sem-nums .l{font-size:11px;line-height:14px}
+#view-hoy .debt-box{padding:6px 8px}#view-hoy .debt-box b{font-size:12px;line-height:1.3}
+#view-hoy .bento > .sem-card:has(.sem-fold[open]),#view-hoy .bento > .dc-card:has(+ .sem-card .sem-fold[open]){grid-column:1/-1}
+}
