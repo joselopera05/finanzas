@@ -328,7 +328,7 @@ const DIAS_FULL = ["domingo","lunes","martes","miércoles","jueves","viernes","s
 const deudaTit = d => d.quien || d.ref || "Deuda";
 const deudaPagada = d => !!(d.pagoId && S.movs.some(m => m.id === d.pagoId)) || !!d.pagada && !d.pagoId;
 // ---------- avisos (campana y recordatorios) ----------
-function avisosHoy() { const t0 = today(), cm = curM(), lim = addD(t0, 3), out = [], ag = (d, tipo, mal, h, p, r) => out.push({d, tipo, c:mal ? "bad" : "mid", h:mayus(h), p:mayus(p), r:mayus(r)}); // r: renglón corto para la notificación
+function avisosHoy() { const t0 = today(), cm = curM(), lim = addD(t0, 3), out = [], ag = (d, tipo, mal, h, p, r, id) => out.push({d, tipo, id:id || "", c:mal ? "bad" : "mid", h:mayus(h), p:mayus(p), r:mayus(r)}); // r: renglón corto para la notificación
   fijosProximos().forEach(o => ag(o.d, "pago", o.dias < 0, `${o.f.nombre}: ${money(N(o.f.monto))}`, `Pago mensual. ${o.dias < 0 ? "Se venció" : "Vence"} ${relD(o.d)}.`, `${money(N(o.f.monto))} de ${o.f.nombre} · ${o.dias < 0 ? "se venció" : "vence"} ${relD(o.d)}`));
   fondoSemanas(addD(t0, -35), fondoDueOn(t0)).forEach(w => w.pend.forEach(x => ag(x.fecha, "fondo", x.fecha < addD(t0, -2), `Aparta ${money(ingAparte(x))} para el fondo`, `Es el ${ingPct(x)}% de ${x.fuente}, que te entró ${relD(x.fecha)}.`, `${money(ingAparte(x))} de ${x.fuente}`)));
   S.deudas.filter(d => !deudaPagada(d) && d.fecha && d.fecha <= lim).forEach(d => ag(d.fecha, "deuda", d.fecha < t0, `Págale a ${deudaTit(d)}: ${money(N(d.monto))}`, d.fecha < t0 ? `Deuda atrasada: era ${relD(d.fecha)}.` : `Se paga ${relD(d.fecha)}.`, `${money(N(d.monto))} a ${deudaTit(d)} · ${d.fecha < t0 ? "era" : "se paga"} ${relD(d.fecha)}`));
@@ -339,8 +339,8 @@ function avisosHoy() { const t0 = today(), cm = curM(), lim = addD(t0, 3), out =
   else if (sw.sem && sw.gas >= sw.sem * .8) ag("", "semanal", false, "Te queda poca plata semanal", `Te quedan ${money(sw.sobra)} de ${money(sw.sem)} hasta ${hasta}.`, `Te quedan ${money(sw.sobra)} de ${money(sw.sem)} · hasta ${hasta}`);
   const tm = tot(movsMes(cm));
   C.cats.forEach(c => { const p = presOf(cm, c.id); if (!p) return; const g = tm.cat[c.id] || 0, u = g / p * 100;
-    if (u > 100) ag("", "tope", true, `Te pasaste en ${c.nombre}`, `Llevas ${money(g)} y tu tope era ${money(p)}: ${money(g - p)} de más.`, `${c.nombre}: te pasaste ${money(g - p)}`);
-    else if (u >= 80) ag("", "tope", false, `${c.nombre} va en ${Math.round(u)}%`, `Llevas ${money(g)} de ${money(p)}. Te quedan ${money(p - g)}.`, `${c.nombre}: te quedan ${money(p - g)}`); });
+    if (u > 100) ag("", "tope", true, `Te pasaste en ${c.nombre}`, `Llevas ${money(g)} y tu tope era ${money(p)}: ${money(g - p)} de más.`, `${c.nombre}: te pasaste ${money(g - p)}`, c.id);
+    else if (u >= 80) ag("", "tope", false, `${c.nombre} va en ${Math.round(u)}%`, `Llevas ${money(g)} de ${money(p)}. Te quedan ${money(p - g)}.`, `${c.nombre}: te quedan ${money(p - g)}`, c.id); });
   return out; }
 //</calculos>
 

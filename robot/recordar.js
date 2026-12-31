@@ -48,6 +48,13 @@ async function firma(db) {
   if (s.exists) return s.data();
   const k = webpush.generateVAPIDKeys(); await ref.create(k); return k;
 }
+// presupuesto: avisa una vez al llegar al 80% y otra al pasarse. Si baja (subiste el tope) o cambia el mes, vuelve a contar
+async function topesNuevos(u, avisos) {
+  const ref = u.collection("robot").doc("topes"), h = new Date(), mes = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, "0")}`;
+  const g = (await ref.get()).data(), antes = g && g.mes === mes ? g.niveles : {}, nivel = a => a.c === "bad" ? 2 : 1;
+  const topes = avisos.filter(a => a.tipo === "tope"), niveles = Object.fromEntries(topes.map(a => [a.id, nivel(a)]));
+  return {nuevos:topes.filter(a => nivel(a) > (antes[a.id] || 0)), guardar:() => ref.set({mes, niveles})};
+}
 async function main() {
   const manual = process.env.GITHUB_EVENT_NAME === "workflow_dispatch";
   const turno = manual ? "" : HORARIOS[process.env.HORARIO];
@@ -65,14 +72,17 @@ async function main() {
     let datos = {};
     if (esEjemplo) datos = ejemplo();
     else await Promise.all(COLS.map(async c => { datos[c] = (await u.collection(c).get()).docs.map(d => ({...d.data(), id:d.id})); }));
-    const hoy = revisar(datos, (await u.get()).data()), msgs = noche ? (hoy.anoto ? [] : [NOCHE]) : mensajes(hoy.avisos.filter(a => !turno || a.tipo === turno));
+    const hoy = revisar(datos, (await u.get()).data()), topes = turno === "tope" ? await topesNuevos(u, hoy.avisos) : null;
+    const msgs = noche ? (hoy.anoto ? [] : [NOCHE]) : mensajes(topes ? topes.nuevos : hoy.avisos.filter(a => !turno || a.tipo === turno));
     if (esEjemplo) msgs.unshift(NOCHE);
     if (!msgs.length && manual) msgs.push({titulo:"RECORDATORIO DE PRUEBA", texto:"Todo funciona. No tienes nada pendiente."});
-    if (!msgs.length) continue;
+    if (!msgs.length) { if (topes) await topes.guardar(); continue; }
+    const antesDe = enviados;
     for (const d of disp) {
       try { const sub = JSON.parse(d.data().sub); for (const m of msgs) await webpush.sendNotification(sub, JSON.stringify(m), {vapidDetails:{subject:SITIO, ...k}, TTL:10800, urgency:"high", timeout:20000}); enviados++; }
       catch (e) { if (e.statusCode === 404 || e.statusCode === 410) { await d.ref.delete(); caducados++; } else { fallos++; console.log("Un envio fallo. Codigo:", e.statusCode || "sin respuesta"); } }
     }
+    if (topes && enviados > antesDe) await topes.guardar();
   }
   if (!dispositivos) console.log("Robot listo. Ahora activa los recordatorios en cada dispositivo, desde la campana.");
   else console.log(`Revision terminada. Dispositivos: ${dispositivos}. Aceptados: ${enviados}. Caducados: ${caducados}. Fallidos: ${fallos}.`);
