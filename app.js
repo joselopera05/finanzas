@@ -850,7 +850,8 @@ function renderGastos() {
   finPinta("gasto");
   const m = $("g-mes").value || curM(), t = tot(movsMes(m)), pt = presTotal(m);
   const rp = realPres(m, t);
-  $("g-tot-h").innerHTML = pt ? `${t.nG} ${pl(t.nG,"gasto","gastos")} · ${rp <= pt ? "te quedan " + money(pt - rp) + " del presupuesto" : `<span style="color:var(--neg)">te pasaste ${money(rp - pt)}</span>`}` : `${t.nG} ${pl(t.nG,"gasto","gastos")} · <button class="linkbtn" type="button" id="go-pres">Poner presupuesto</button>`;
+  const gp = pt ? rp / pt * 100 : 0, gk = gp > 100 ? "red" : gp >= 80 ? "orange" : "green";
+  $("g-tot-h").innerHTML = pt ? `<div class="gm-n"><span><b${gp > 100 ? ' class="neg"' : ""}>${money(rp)}</b> <span>de ${money(pt)}</span></span><span>${Math.round(gp)}%</span></div><div class="progress" role="img" aria-label="${Math.round(gp)}% del presupuesto"><i style="width:${Math.min(100, gp)}%;background:var(--${gk})"></i></div>` : `<button class="linkbtn" type="button" id="go-pres">Poner presupuesto</button>`;
   const rows = C.cats.map(c => ({c, g:t.catAll[c.id] || 0})).filter(r => r.g).sort((a, b) => b.g - a.g);
   $("g-cats-list").innerHTML = rows.length ? rows.map(r => `<button type="button" class="fbar gbar ${gCat === r.c.id ? "sel" : ""}" data-gcat="${esc(r.c.id)}" aria-pressed="${gCat === r.c.id}"><div class="top"><span><i style="background:${esc(r.c.color)}"></i>${esc(r.c.nombre)}</span><span>${money(r.g)}</span></div><div class="progress"><i style="width:${r.g / t.gas * 100}%;background:${esc(r.c.color)}"></i></div></button>`).join("")
     : `<div class="empty">Sin gastos en ${mesL(m)}.</div>`;

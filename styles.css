@@ -1325,3 +1325,5 @@ html[data-theme="dark"] .tuerca{background:var(--elev)}
 body:is(.sin-sesion,.espera)>.tuerca{display:none!important}
 @media (min-width:860px){#fab:not(.hide){display:grid}.tuerca{left:28px;bottom:32px}}
 .fd-cat{align-items:center;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.gm-n{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;font-weight:500}
+.gm-n b{font-size:20px;line-height:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}.gm-n b.neg{color:var(--red-ink)}
