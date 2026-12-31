@@ -330,6 +330,9 @@ function avisosHoy() { const t0 = today(), cm = curM(), lim = addD(t0, 3), out =
   S.deudas.filter(d => !deudaPagada(d) && d.fecha && d.fecha <= lim).forEach(d => ag(d.fecha, "deuda", d.fecha < t0, `Págale a ${deudaTit(d)}: ${money(N(d.monto))}`, d.fecha < t0 ? `Deuda atrasada: era ${relD(d.fecha)}.` : `Se paga ${relD(d.fecha)}.`, `${money(N(d.monto))} a ${deudaTit(d)} · ${d.fecha < t0 ? "era" : "se paga"} ${relD(d.fecha)}`));
   cobrosAbiertos().filter(c => c.fechaEsperada && c.fechaEsperada <= lim).forEach(c => ag(c.fechaEsperada, "cobro", c.fechaEsperada < t0, `Cóbrale a ${c.persona}: ${money(cobroSaldo(c))}`, `Quedó de pagarte ${relD(c.fechaEsperada)}.`, `${money(cobroSaldo(c))} a ${c.persona} · ${c.fechaEsperada < t0 ? "era" : "te paga"} ${relD(c.fechaEsperada)}`));
   out.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+  const fin = fondoDueOn(t0), sw = sobroSemana(fin), hasta = fin === t0 ? "hoy" : "el " + DIASL[parse(fin).getDay()];
+  if (sw.sem && sw.falta) ag("", "semanal", true, "Se acabó la plata semanal", `Te dieron ${money(sw.sem)} y gastaste ${money(sw.gas)}: ${money(sw.falta)} de más.`, `Te pasaste ${money(sw.falta)} de ${money(sw.sem)}`);
+  else if (sw.sem && sw.gas >= sw.sem * .8) ag("", "semanal", false, "Te queda poca plata semanal", `Te quedan ${money(sw.sobra)} de ${money(sw.sem)} hasta ${hasta}.`, `Te quedan ${money(sw.sobra)} de ${money(sw.sem)} · hasta ${hasta}`);
   const tm = tot(movsMes(cm));
   C.cats.forEach(c => { const p = presOf(cm, c.id); if (!p) return; const g = tm.cat[c.id] || 0, u = g / p * 100;
     if (u > 100) ag("", "tope", true, `Te pasaste en ${c.nombre}`, `Llevas ${money(g)} y tu tope era ${money(p)}: ${money(g - p)} de más.`, `${c.nombre}: te pasaste ${money(g - p)}`);
@@ -1261,7 +1264,7 @@ function avPie() { if (mode !== "nube" || !fbase) return "";
   if (Notification.permission === "denied") return caja("Los recordatorios están bloqueados. Permite las notificaciones de esta página en los ajustes del dispositivo.");
   if (!robot) return caja("Los recordatorios en tus dispositivos aún no están encendidos.");
   const dias = robot.ultima ? diffD(dayOf(robot.ultima), today()) : 0;
-  return `<div class="av-rec"><span>${recSub ? "Este dispositivo recibe un recordatorio cada mañana si hay algo pendiente." : "¿Quieres que te lo recuerde cada mañana en este dispositivo?"}${dias > 2 ? ` <b class="late">El robot no corre desde hace ${dias} días: revísalo en GitHub.</b>` : ""}</span>${recSub ? b("rec-no", "Desactivar", 1) : b("rec-si", "Activar recordatorios")}</div>`; }
+  return `<div class="av-rec"><span>${recSub ? "Este dispositivo recibe recordatorios: en la mañana si hay algo pendiente y en la noche si no anotaste nada." : "¿Quieres recibir recordatorios en este dispositivo?"}${dias > 2 ? ` <b class="late">El robot no corre desde hace ${dias} días: revísalo en GitHub.</b>` : ""}</span>${recSub ? b("rec-no", "Desactivar", 1) : b("rec-si", "Activar recordatorios")}</div>`; }
 const recClave = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 async function recId(sub) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sub.endpoint)); return [...new Uint8Array(h)].slice(0, 16).map(x => x.toString(16).padStart(2, "0")).join(""); }
 async function recGuardar(sub) { recRef = fbase.collection("dispositivos").doc(await recId(sub)); recSub = sub; return recRef.set({sub:JSON.stringify(sub), creado:Date.now()}); }
@@ -1273,7 +1276,7 @@ async function recActivar(btn) { btn.disabled = true;
     const reg = await navigator.serviceWorker.ready, viejo = await reg.pushManager.getSubscription(); if (viejo) await viejo.unsubscribe();
     const sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:recClave(robot.clave)});
     try { await recGuardar(sub); } catch (e) { recSub = null; await sub.unsubscribe().catch(() => {}); throw e; }
-    reg.showNotification("Recordatorios activados", {body:"Te avisaré cada mañana si hay algo pendiente.", icon:"icon-192.png"}).catch(() => {});
+    reg.showNotification("Recordatorios activados", {body:"Te avisaré si hay algo pendiente.", icon:"icon-192.png"}).catch(() => {});
     toast("Recordatorios activados en este dispositivo.");
   } catch (e) { toast("No se pudieron activar. Revisa tu conexión e inténtalo de nuevo."); }
   finally { btn.disabled = false; renderHoy(); } }

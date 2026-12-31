@@ -2,6 +2,7 @@ name: Recordatorios
 on:
   schedule:
     - cron: "57 12 * * *" # 7:57 a. m. en Colombia; GitHub puede retrasarlo
+    - cron: "57 0 * * *" # 7:57 p. m. en Colombia; recordar.js compara este texto exacto
   workflow_dispatch:
     inputs:
       ejemplo:
@@ -30,5 +31,6 @@ jobs:
       - run: node recordar.js
         working-directory: robot
         env:
+          HORARIO: ${{ github.event.schedule }}
           EJEMPLO: ${{ inputs.ejemplo }}
           FIREBASE_LLAVE: ${{ secrets.FIREBASE_LLAVE }}

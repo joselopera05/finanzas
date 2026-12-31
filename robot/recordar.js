@@ -13,17 +13,18 @@ class Aviso extends Error {}
 function calculos() {
   const m = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8").match(/\/\/<calculos>[^\n]*\n([\s\S]*?)\/\/<\/calculos>/);
   if (!m) throw new Aviso("No encontre los calculos en app.js.");
-  return new Function('"use strict";' + m[1] + "\nreturn (datos, config) => { S = datos; C = mergeConfig(config); return avisosHoy(); };")();
+  return new Function('"use strict";' + m[1] + "\nreturn (datos, config) => { S = datos; C = mergeConfig(config); return {avisos:avisosHoy(), anoto:rachaReg().hoy}; };")();
 }
 // una notificacion por tipo; la mas urgente se envia de ultima para que quede arriba. El texto va cifrado hasta el dispositivo
-const TIPOS = [["tope","PRESUPUESTO","PRESUPUESTO"],["fondo","APARTAR PARA EL FONDO","APARTAR PARA EL FONDO"],["cobro","POR COBRAR","POR COBRAR"],["deuda","DEUDA POR PAGAR","DEUDAS POR PAGAR"],["pago","PAGO MENSUAL","PAGOS MENSUALES"]];
+const TIPOS = [["tope","PRESUPUESTO","PRESUPUESTO"],["fondo","APARTAR PARA EL FONDO","APARTAR PARA EL FONDO"],["cobro","POR COBRAR","POR COBRAR"],["semanal","PLATA SEMANAL","PLATA SEMANAL"],["deuda","DEUDA POR PAGAR","DEUDAS POR PAGAR"],["pago","PAGO MENSUAL","PAGOS MENSUALES"]];
 function mensajes(avisos) {
   return TIPOS.map(([k, uno, varios]) => { const l = avisos.filter(a => a.tipo === k).map(a => a.r.length > 110 ? a.r.slice(0, 109) + "…" : a.r); if (!l.length) return null;
     return {titulo:l.length === 1 ? uno : varios, texto:l.slice(0, 5).concat(l.length > 5 ? [`y ${l.length - 5} más`] : []).join("\n")}; }).filter(Boolean);
 }
+const NOCHE = {titulo:"REGISTRA TUS GASTOS", texto:"Hoy no has anotado nada. Si no gastaste, marca “Hoy no gasté”."};
 // pendientes inventados para ver como llegan los recordatorios, sin tocar los registros
 function ejemplo() { const h = new Date(), p = n => String(n).padStart(2, "0"), hoy = `${h.getFullYear()}-${p(h.getMonth() + 1)}-${p(h.getDate())}`;
-  return {...Object.fromEntries(COLS.map(c => [c, []])), fijos:[{id:"e1", nombre:"Claude", monto:62000, dia:h.getDate()}], cobros:[{id:"e2", persona:"Ana", monto:20000, fechaEsperada:hoy}], deudas:[{id:"e3", quien:"Carlos", monto:50000, fecha:hoy}]}; }
+  return {...Object.fromEntries(COLS.map(c => [c, []])), movs:[{id:"e4", tipo:"ingreso", fuente:"Plata semanal", monto:100000, fecha:hoy}, {id:"e5", tipo:"gasto", cat:"comida", monto:85000, fecha:hoy}], fijos:[{id:"e1", nombre:"Claude", monto:62000, dia:h.getDate()}], cobros:[{id:"e2", persona:"Ana", monto:20000, fechaEsperada:hoy}], deudas:[{id:"e3", quien:"Carlos", monto:50000, fecha:hoy}]}; }
 function conectar() {
   if (process.env.FIRESTORE_EMULATOR_HOST) return initializeApp({projectId:"demo-fin"});
   if (!process.env.FIREBASE_LLAVE) throw new Aviso("Falta el secreto FIREBASE_LLAVE en GitHub.");
@@ -39,6 +40,8 @@ async function firma(db) {
 }
 async function main() {
   const manual = process.env.GITHUB_EVENT_NAME === "workflow_dispatch";
+  const noche = process.env.HORARIO === "57 0 * * *", esEjemplo = manual && process.env.EJEMPLO === "true";
+  if (noche && new Date().getHours() < 12) { console.log("El aviso de la noche llego despues de medianoche: se omite."); return; }
   const db = getFirestore(conectar()), k = await firma(db), revisar = calculos();
   const usuarios = await db.collection("usuarios").listDocuments();
   if (!usuarios.length) throw new Aviso("Todavia no hay registros. Guarda algo en la pagina y vuelve a ejecutarme.");
@@ -48,13 +51,14 @@ async function main() {
     const disp = (await u.collection("dispositivos").get()).docs; dispositivos += disp.length;
     if (!disp.length) continue;
     let datos = {};
-    if (manual && process.env.EJEMPLO === "true") datos = ejemplo();
+    if (esEjemplo) datos = ejemplo();
     else await Promise.all(COLS.map(async c => { datos[c] = (await u.collection(c).get()).docs.map(d => ({...d.data(), id:d.id})); }));
-    const msgs = mensajes(revisar(datos, (await u.get()).data()));
+    const hoy = revisar(datos, (await u.get()).data()), msgs = noche ? (hoy.anoto ? [] : [NOCHE]) : mensajes(hoy.avisos);
+    if (esEjemplo) msgs.unshift(NOCHE);
     if (!msgs.length && manual) msgs.push({titulo:"RECORDATORIO DE PRUEBA", texto:"Todo funciona. No tienes nada pendiente."});
     if (!msgs.length) continue;
     for (const d of disp) {
-      try { const sub = JSON.parse(d.data().sub); for (const m of msgs) await webpush.sendNotification(sub, JSON.stringify(m), {vapidDetails:{subject:SITIO, ...k}, TTL:43200, urgency:"high", timeout:20000}); enviados++; }
+      try { const sub = JSON.parse(d.data().sub); for (const m of msgs) await webpush.sendNotification(sub, JSON.stringify(m), {vapidDetails:{subject:SITIO, ...k}, TTL:noche ? 10800 : 43200, urgency:"high", timeout:20000}); enviados++; }
       catch (e) { if (e.statusCode === 404 || e.statusCode === 410) { await d.ref.delete(); caducados++; } else { fallos++; console.log("Un envio fallo. Codigo:", e.statusCode || "sin respuesta"); } }
     }
   }
