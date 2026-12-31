@@ -12,8 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script src="tema.js?v=19"></script>
-<link rel="stylesheet" href="styles.css?v=19">
+<script src="tema.js?v=20"></script>
+<link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body data-view="hoy">
 <main id="login" class="card"><h1>Finanzas</h1><p class="hint">Entra con tu usuario para ver tus registros en este dispositivo.</p>
@@ -351,9 +351,10 @@
 <div class="sheet hide" id="sh-topes" role="dialog" aria-modal="true" aria-labelledby="tp-title">
   <div class="card sheet-in wide">
     <div class="sh-head"><h2 id="tp-title">Topes por categoría</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
-    <p class="hint">Cuánto quieres gastar al mes en cada categoría, en vacaciones y estudiando. Deja vacío lo que no quieras limitar. “Básico” marca los gastos que no puedes dejar de pagar.</p>
-    <div class="badges" style="margin-top:10px"><button class="badge" type="button" id="cp-v-s">Copiar Vacaciones → Estudiando</button><button class="badge" type="button" id="cp-s-v">Copiar Estudiando → Vacaciones</button><button class="ico badge" type="button" id="cat-add" aria-label="Agregar categoría" title="Agregar categoría"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    <div id="cat-ed" style="margin-top:8px"></div>
+    <div class="tp-top"><div class="seg" id="tp-modo" role="group" aria-label="Época"><button type="button" data-v="vacaciones" aria-pressed="true">Vacaciones</button><button type="button" data-v="semestre" aria-pressed="false">Estudiando</button></div><button class="ico btn small" type="button" id="cat-add" aria-label="Agregar categoría" title="Agregar categoría"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="tp-sum"><span id="tp-total-l"></span><b id="tp-total"></b></div>
+    <div id="cat-ed"></div>
+    <button class="linkbtn" type="button" id="tp-copiar"></button>
     <div class="actions"><button class="btn" type="button" data-close>Listo</button></div>
   </div>
 </div>
@@ -646,8 +647,8 @@
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-auth-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
-<script src="config.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="app.js?v=20"></script>
 
 </body>
 </html>

@@ -786,17 +786,25 @@ function renderGastos() {
   $("g-filter").innerHTML = gCat ? `<button class="fchip" type="button" id="g-unf">${esc(catName(gCat))} ×</button>` : "";
   $("g-list").innerHTML = list.length ? byDayHTML(list, "gasto") : `<div class="empty">${q || gCat ? "No hay gastos con ese filtro." : "Aún no hay gastos este mes."}</div>`;
 }
+// ventana de topes: una epoca a la vez; nombre, color y basico se abren al tocar la categoria
+let tpM = "vacaciones", tpAb = "", tpQuieto = false; // tpQuieto: no redibujar al pasar de un campo a otro
+const tpTotal = () => { const s = C.cats.reduce((x, c) => x + N(C.pres[tpM][c.id]), 0); $("tp-total").textContent = money(s); $("tp-total-l").textContent = `Tope total al mes en ${MODOL[tpM]}`; };
+function tpFila(c) { const ab = tpAb === c.id;
+  return `<div class="tp-r${ab ? " ab" : ""}" data-cat="${esc(c.id)}"><div class="tp-l">
+    <button class="tp-n" type="button" data-k="abrir" aria-expanded="${ab}"><i style="background:${esc(c.color)}"></i><span>${esc(c.nombre)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <input class="inp money" data-k="monto" inputmode="numeric" value="${esc(mVal(C.pres[tpM][c.id]))}" placeholder="Sin tope" aria-label="Tope de ${esc(c.nombre)} en ${MODOL[tpM]}"></div>
+    ${ab ? `<div class="tp-d"><label class="tp-c"><span>Nombre</span><input class="inp" data-k="nombre" value="${esc(c.nombre)}"></label>
+      <div class="tp-c"><span>Color</span><div class="tp-col">${[...new Set([c.color, ...PALETA])].slice(0, 12).map(x => `<button type="button" data-k="color" data-v="${esc(x)}" style="background:${esc(x)}" aria-pressed="${x === c.color}" aria-label="Color ${esc(x)}"></button>`).join("")}</div></div>
+      <label class="tp-c"><span>Gasto básico<small>No lo puedes dejar de pagar</small></span><input class="tp-sw" type="checkbox" role="switch" data-k="basico"${c.basico ? " checked" : ""}></label>
+      ${FIXED_CATS.includes(c.id) ? "" : `<button class="tp-del" type="button" data-k="del">Quitar categoría</button>`}</div>` : ""}</div>`; }
 function renderCatEd() {
-  const el = $("cat-ed"); if (editing(el)) return;
-  el.innerHTML = C.cats.map(c => `<div class="cat-ed" data-cat="${esc(c.id)}">
-    <input type="color" data-k="color" value="${esc(c.color)}" aria-label="Color de ${esc(c.nombre)}">
-    <input class="inp sm" data-k="nombre" value="${esc(c.nombre)}" aria-label="Nombre de la categoría">
-    ${FIXED_CATS.includes(c.id) ? `<span class="ph"></span>` : `<button class="xb" type="button" data-k="del" aria-label="Quitar ${esc(c.nombre)}">×</button>`}
-    <div class="bud"><div><label>Vacaciones</label><input class="inp sm money" data-k="vacaciones" inputmode="numeric" value="${esc(mVal(C.pres.vacaciones[c.id]))}" placeholder="Vacaciones $" aria-label="Tope en Vacaciones"></div>
-      <div><label>Estudiando</label><input class="inp sm money" data-k="semestre" inputmode="numeric" value="${esc(mVal(C.pres.semestre[c.id]))}" placeholder="Estudiando $" aria-label="Tope cuando estás estudiando"></div>
-      <label class="bas"><input type="checkbox" data-k="basico"${c.basico ? " checked" : ""}> Básico</label></div></div>`).join("") +
-    `<p style="font-weight:700;margin:12px 0 0">Total: Vacaciones ${money(C.cats.reduce((s, c) => s + N(C.pres.vacaciones[c.id]), 0))} · Estudiando ${money(C.cats.reduce((s, c) => s + N(C.pres.semestre[c.id]), 0))}</p>`;
+  const el = $("cat-ed"); if (tpQuieto || editing(el)) return;
+  const otra = tpM === "semestre" ? "vacaciones" : "semestre", g = (n, l) => l.length ? `<h3 class="tp-g">${n}</h3><div class="tp-box">${l.map(tpFila).join("")}</div>` : "";
+  el.innerHTML = g("Gastos básicos", C.cats.filter(c => c.basico)) + g("Otros gastos", C.cats.filter(c => !c.basico));
+  document.querySelectorAll("#tp-modo button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === tpM));
+  $("tp-copiar").textContent = `Usar los mismos topes de ${MODOL[otra]}`; $("tp-copiar").classList.toggle("hide", !Object.values(C.pres[otra]).some(N)); tpTotal();
 }
+const abrirTopes = () => { tpM = C.modo; tpAb = ""; renderCatEd(); openSheet("sh-topes"); };
 
 // ---------- PRESUPUESTO ----------
 function renderPres() {
@@ -1885,9 +1893,9 @@ $("epoca-btn").addEventListener("click", async () => { const nx = C.modo === "se
   if (await ask(`¿Cambiar a ${nx === "semestre" ? "Estudiando" : "Vacaciones"} desde hoy? Se usa el presupuesto de esa época y lo que registres desde hoy cuenta para ella.`)) setModo(nx); });
 $("sec-open").addEventListener("click", () => openSheet("sh-secs"));
 $("ahcat-new").addEventListener("click", () => openAhCat(null));
-$("topes-open").addEventListener("click", () => { renderCatEd(); openSheet("sh-topes"); });
-$("pres-bars").addEventListener("click", e => { const b = e.target.closest("[data-ptope]"); if (!b) return; renderCatEd(); openSheet("sh-topes");
-  setTimeout(() => { const i = [...document.querySelectorAll("#cat-ed .cat-ed")].find(r => r.dataset.cat === b.dataset.ptope); const f = i && i.querySelector(`[data-k="${C.modo}"]`); if (f) { f.scrollIntoView({block:"center"}); f.focus(); } }, 250); });
+$("topes-open").addEventListener("click", abrirTopes);
+$("pres-bars").addEventListener("click", e => { const b = e.target.closest("[data-ptope]"); if (!b) return; abrirTopes();
+  setTimeout(() => { const i = [...document.querySelectorAll("#cat-ed .tp-r")].find(r => r.dataset.cat === b.dataset.ptope); const f = i && i.querySelector("[data-k=monto]"); if (f) { f.scrollIntoView({block:"center"}); f.focus(); } }, 250); });
 $("fd-dia").addEventListener("click", e => { const b = e.target.closest("[data-dia]"); if (!b) return; const d = +b.dataset.dia; if (d === fondoDia()) return;
   C.fondo = Object.assign({}, C.fondo, {dia:d}); saveConfig(); toast("Tu semana ahora cierra el " + DIAS_FULL[d] + "."); });
 function fdPctPaint(v) { $("fd-pct-o").textContent = v + "%"; $("fd-pct").style.setProperty("--p", ((v - 1) / 49 * 100) + "%"); }
@@ -1998,19 +2006,26 @@ $("fijos-list").addEventListener("click", async e => { const a = e.target.closes
   const b = a || d; b.disabled = true; await pagarFijo(b.dataset.fpague || b.dataset.fdes, curM(), !!a); b.disabled = false; });
 // editor de categorías
 $("cat-ed").addEventListener("input", e => { if (e.target.classList.contains("money")) moneyFmtInput(e.target); });
-$("cat-ed").addEventListener("change", e => { const row = e.target.closest("[data-cat]"); if (!row) return; const id = row.dataset.cat, k = e.target.dataset.k;
-  if (k === "vacaciones" || k === "semestre") { const p = JSON.parse(JSON.stringify(C.pres)); const v = N(e.target.value); if (v) p[k][id] = v; else delete p[k][id]; C.pres = p; }
-  else C.cats = C.cats.map(c => { if (c.id !== id) return c; const n = Object.assign({}, c); if (k === "basico") n.basico = e.target.checked; else if (k === "nombre") n.nombre = e.target.value.trim() || c.nombre; else n[k] = e.target.value; return n; });
-  if (k !== "color") e.target.blur(); saveConfig(); });
-$("cat-ed").addEventListener("click", async e => { const b = e.target.closest("[data-k=del]"); if (!b) return; const id = b.closest("[data-cat]").dataset.cat; const c = catById(id);
+const catCambia = (id, d) => { C.cats = C.cats.map(c => c.id === id ? Object.assign({}, c, d) : c); };
+$("cat-ed").addEventListener("change", e => { const row = e.target.closest("[data-cat]"); if (!row) return; const id = row.dataset.cat, k = e.target.dataset.k, c = catById(id);
+  if (k === "monto") { const p = JSON.parse(JSON.stringify(C.pres)), v = N(e.target.value); if (v) p[tpM][id] = v; else delete p[tpM][id]; C.pres = p; tpTotal(); }
+  else if (k === "nombre") { const n = e.target.value.trim() || c.nombre; e.target.value = n; catCambia(id, {nombre:n}); row.querySelector(".tp-n span").textContent = n; }
+  else if (k === "basico") { catCambia(id, {basico:e.target.checked}); e.target.blur(); }
+  tpQuieto = k !== "basico"; try { saveConfig(); } finally { tpQuieto = false; } });
+$("cat-ed").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input")) e.target.blur(); });
+$("cat-ed").addEventListener("click", async e => { const o = e.target.closest("[data-k=abrir],[data-k=color]");
+  if (o) { const id = o.closest("[data-cat]").dataset.cat; if (o.dataset.k === "abrir") { tpAb = tpAb === id ? "" : id; renderCatEd(); } else { catCambia(id, {color:o.dataset.v}); saveConfig(); } return; }
+  const b = e.target.closest("[data-k=del]"); if (!b) return; const id = b.closest("[data-cat]").dataset.cat; const c = catById(id);
   const n = S.movs.filter(x => x.cat === id).length;
   if (!await ask(n ? `“${c.nombre}” tiene ${n} gastos. Se quita la categoría y esos gastos pasan a Otros. ¿Seguir?` : `¿Quitar “${c.nombre}”?`)) return;
   C.cats = C.cats.filter(x => x.id !== id); const p = JSON.parse(JSON.stringify(C.pres)); delete p.vacaciones[id]; delete p.semestre[id]; C.pres = p; saveConfig();
   if (store) { S.movs.filter(x => x.cat === id).forEach(x => store.save("movs", Object.assign({}, x, {cat:"otros"})).catch(() => {}));
     S.fijos.filter(f => f.cat === id).forEach(f => store.save("fijos", Object.assign({}, f, {cat:"otros"})).catch(() => {})); } });
-$("cat-add").addEventListener("click", () => { C.cats = C.cats.concat({id:rid("c"), nombre:"Nueva categoría", color:PALETA[C.cats.length % PALETA.length], basico:false}); saveConfig(); });
-$("cp-v-s").addEventListener("click", async () => { if (!await ask("¿Copiar todos los topes de Vacaciones a Estudiando?")) return; C.pres = {vacaciones:Object.assign({}, C.pres.vacaciones), semestre:Object.assign({}, C.pres.vacaciones)}; saveConfig(); toast("Copiado. Ahora ajusta Estudiando."); });
-$("cp-s-v").addEventListener("click", async () => { if (!await ask("¿Copiar todos los topes de Estudiando a Vacaciones?")) return; C.pres = {vacaciones:Object.assign({}, C.pres.semestre), semestre:Object.assign({}, C.pres.semestre)}; saveConfig(); toast("Copiado. Ahora ajusta Vacaciones."); });
+$("cat-add").addEventListener("click", () => { const id = rid("c"); C.cats = C.cats.concat({id, nombre:"Nueva categoría", color:PALETA[C.cats.length % PALETA.length], basico:false}); tpAb = id; saveConfig();
+  const i = document.querySelector("#cat-ed .tp-r.ab [data-k=nombre]"); if (i) { i.scrollIntoView({block:"center"}); i.focus(); i.select(); } });
+$("tp-modo").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; tpM = b.dataset.v; renderCatEd(); });
+$("tp-copiar").addEventListener("click", async () => { const otra = tpM === "semestre" ? "vacaciones" : "semestre"; if (!await ask(`¿Copiar los topes de ${MODOL[otra]} a ${MODOL[tpM]}? Se reemplazan los que tengas en ${MODOL[tpM]}.`)) return;
+  C.pres = Object.assign({}, C.pres, {[tpM]:Object.assign({}, C.pres[otra])}); saveConfig(); toast("Copiado. Ahora ajusta " + MODOL[tpM] + "."); });
 // editor de secciones
 $("sec-ed").addEventListener("change", e => { const row = e.target.closest("[data-sec]"); if (!row) return; const id = row.dataset.sec, k = e.target.dataset.k;
   C.secciones = C.secciones.map(s => s.id !== id ? s : Object.assign({}, s, {[k]:k === "nombre" ? (e.target.value.trim() || s.nombre) : e.target.value})); if (k !== "color") e.target.blur(); saveConfig(); });
