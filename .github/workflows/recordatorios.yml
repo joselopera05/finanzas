@@ -1,0 +1,28 @@
+name: Recordatorios
+on:
+  schedule:
+    - cron: "57 12 * * *" # 7:57 a. m. en Colombia; GitHub puede retrasarlo
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: recordatorios
+jobs:
+  recordar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: America/Bogota
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: robot
+      - run: node recordar.js
+        working-directory: robot
+        env:
+          FIREBASE_LLAVE: ${{ secrets.FIREBASE_LLAVE }}

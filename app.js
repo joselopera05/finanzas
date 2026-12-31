@@ -2,6 +2,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+//<calculos> El robot de recordatorios (robot/recordar.js) usa este tramo tal cual: aqui no va nada de la pantalla.
 const N = v => { if (v === "" || v == null) return 0; const n = typeof v === "number" ? v : parseFloat(String(v).replace(/[^\d,-]/g, "").replace(",", ".")); return isFinite(n) ? n : 0; };
 const fmtN = n => Math.round(n).toLocaleString("es-CO", {maximumFractionDigits:0});
 const money = n => (Math.round(n) < 0 ? "−$" : "$") + fmtN(Math.abs(n));
@@ -319,6 +320,22 @@ const fondoActual = () => fondoSemana(fondoDueOn(today()));
 function rachaFondo() { const t0 = today(), cur = fondoDueOn(t0), ws = fondoSemanas(fondoDesde(), cur).filter(w => w.monto > 0 || w.real > 0 || w.sobro).reverse(); let n = 0;
   for (const w of ws) { const ok = w.hecho || w.sobro || w.real > 0; if (w.d === cur && !ok) continue; if (ok) n++; else break; } return {n, total:ws.length}; }
 const DIAS_FULL = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+
+const deudaTit = d => d.quien || d.ref || "Deuda";
+const deudaPagada = d => !!(d.pagoId && S.movs.some(m => m.id === d.pagoId)) || !!d.pagada && !d.pagoId;
+// ---------- avisos (campana y recordatorios) ----------
+function avisosHoy() { const t0 = today(), cm = curM(), lim = addD(t0, 3), out = [], ag = (d, tipo, mal, h, p) => out.push({d, tipo, c:mal ? "bad" : "mid", h, p});
+  fijosProximos().forEach(o => ag(o.d, "pago", o.dias < 0, `${o.f.nombre}: ${money(N(o.f.monto))}`, `Pago mensual. ${o.dias < 0 ? "Se venció" : "Vence"} ${relD(o.d)}.`));
+  fondoSemanas(addD(t0, -35), fondoDueOn(t0)).forEach(w => w.pend.forEach(x => ag(x.fecha, "fondo", x.fecha < addD(t0, -2), `Aparta ${money(ingAparte(x))} para el fondo`, `Es el ${ingPct(x)}% de ${x.fuente}, que te entró ${relD(x.fecha)}.`)));
+  S.deudas.filter(d => !deudaPagada(d) && d.fecha && d.fecha <= lim).forEach(d => ag(d.fecha, "deuda", d.fecha < t0, `Págale a ${deudaTit(d)}: ${money(N(d.monto))}`, d.fecha < t0 ? `Deuda atrasada: era ${relD(d.fecha)}.` : `Se paga ${relD(d.fecha)}.`));
+  cobrosAbiertos().filter(c => c.fechaEsperada && c.fechaEsperada <= lim).forEach(c => ag(c.fechaEsperada, "cobro", c.fechaEsperada < t0, `Cóbrale a ${c.persona}: ${money(cobroSaldo(c))}`, `Quedó de pagarte ${relD(c.fechaEsperada)}.`));
+  out.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+  const tm = tot(movsMes(cm));
+  C.cats.forEach(c => { const p = presOf(cm, c.id); if (!p) return; const g = tm.cat[c.id] || 0, u = g / p * 100;
+    if (u > 100) ag("", "tope", true, `Te pasaste en ${c.nombre}`, `Llevas ${money(g)} y tu tope era ${money(p)}: ${money(g - p)} de más.`);
+    else if (u >= 80) ag("", "tope", false, `${c.nombre} va en ${Math.round(u)}%`, `Llevas ${money(g)} de ${money(p)}. Te quedan ${money(p - g)}.`); });
+  return out; }
+//</calculos>
 
 // ---------- utilidades de interfaz ----------
 let toastT;
@@ -668,20 +685,16 @@ function renderHoy() {
   const rr = rachaReg(), rp = rachaFondo(), sg = (C.sinGasto || []).includes(t0);
   $("hoy-rachas").innerHTML = `<div class="lab">Racha</div><div class="val">${ico("flame","fl")}${rr.n} <small>${pl(rr.n,"día","días")}</small></div>
     <div class="sub">${rp.total ? `<span class="rp">${rp.n} ${pl(rp.n,"semana","semanas")} de fondo cumplidas · </span>` : ""}${!rr.hoy || sg ? `<button class="linkbtn" type="button" id="no-gaste">${sg ? "Quitar “hoy no gasté”" : "Hoy no gasté"}</button>` : "Hoy ✓"}</div>`;
-  const av = [];
-  C.cats.forEach(c => { const p = presOf(cm, c.id); if (!p) return; const g = tm.cat[c.id] || 0, u = g / p * 100;
-    if (u > 100) av.push(["bad", `Te pasaste en ${c.nombre}`, `Llevas ${money(g)} y tu tope era ${money(p)}: ${money(g - p)} de más.`]);
-    else if (u >= 80) av.push(["mid", `${c.nombre} va en ${Math.round(u)}%`, `Llevas ${money(g)} de ${money(p)}. Te quedan ${money(p - g)}.`]); });
   // para no olvidar
   const items = [];
-  fijosProximos().forEach(o => items.push({d:o.d, av:[o.dias < 0 ? "bad" : "mid", `${o.f.nombre}: ${money(N(o.f.monto))}`, `Pago mensual. ${o.dias < 0 ? "Se venció" : "Vence"} ${relD(o.d)}.`], html:`<div class="todo"><span><span class="t">${esc(o.f.nombre)} · ${money(N(o.f.monto))}</span><span class="m" style="display:block">${o.dias < 0 ? `<b style="color:var(--bad-ink)">Se venció ${relD(o.d)}</b>` : `Pago mensual · vence ${relD(o.d)}`}</span></span><button class="btn small" type="button" data-pagar="${esc(o.f.id)}|${o.m}">Pagado</button></div>`}));
+  fijosProximos().forEach(o => items.push({d:o.d, html:`<div class="todo"><span><span class="t">${esc(o.f.nombre)} · ${money(N(o.f.monto))}</span><span class="m" style="display:block">${o.dias < 0 ? `<b style="color:var(--bad-ink)">Se venció ${relD(o.d)}</b>` : `Pago mensual · vence ${relD(o.d)}`}</span></span><button class="btn small" type="button" data-pagar="${esc(o.f.id)}|${o.m}">Pagado</button></div>`}));
   fondoSemanas(addD(t0, -35), fondoDueOn(t0)).forEach(w => w.pend.forEach(x => { const v = ingAparte(x), late = x.fecha < addD(t0, -2);
-    items.push({d:x.fecha, av:[late ? "bad" : "mid", `Aparta ${money(v)} para el fondo`, `Es el ${ingPct(x)}% de ${x.fuente}, que te entró ${relD(x.fecha)}.`], html:`<div class="todo"><span><span class="t">Fondo: apartar ${money(v)}</span><span class="m" style="display:block">${late ? `<b style="color:var(--bad-ink)">Pendiente desde ${relD(x.fecha)}</b>` : `Te entró ${relD(x.fecha)}`} · ${ingPct(x)}% de ${esc(x.fuente)} (${money(N(x.monto))})</span></span><button class="btn small ok" type="button" data-apartei="${esc(x.id)}">Ya lo aparté</button></div>`}); }));
-  S.deudas.filter(d => !deudaPagada(d) && d.fecha && d.fecha <= addD(t0, 3)).forEach(d => items.push({d:d.fecha, av:[d.fecha < t0 ? "bad" : "mid", `Págale a ${deudaTit(d)}: ${money(N(d.monto))}`, d.fecha < t0 ? `Deuda atrasada: era ${relD(d.fecha)}.` : `Se paga ${relD(d.fecha)}.`], html:`<div class="todo"><span><span class="t">Pagarle a ${esc(deudaTit(d))} · ${money(N(d.monto))}</span><span class="m" style="display:block">${d.fecha < t0 ? `<b style="color:var(--bad-ink)">Deuda atrasada: era ${relD(d.fecha)}</b>` : `Deuda · se paga ${relD(d.fecha)}`}</span></span><button class="btn small ok" type="button" data-pague="${esc(d.id)}">Pagué</button></div>`}));
-  cobrosAbiertos().filter(c => c.fechaEsperada && c.fechaEsperada <= addD(t0, 3)).forEach(c => items.push({d:c.fechaEsperada, av:[c.fechaEsperada < t0 ? "bad" : "mid", `Cóbrale a ${c.persona}: ${money(cobroSaldo(c))}`, `Quedó de pagarte ${relD(c.fechaEsperada)}.`], html:`<div class="todo"><span><span class="t">Cobrarle a ${esc(c.persona)} · ${money(cobroSaldo(c))}</span><span class="m" style="display:block">${c.fechaEsperada < t0 ? `<b style="color:var(--bad-ink)">Quedó de pagarte ${relD(c.fechaEsperada)}</b>` : `Quedó de pagarte ${relD(c.fechaEsperada)}`}</span></span><button class="btn small" type="button" data-mepago="${esc(c.id)}">Me pagó</button></div>`}));
+    items.push({d:x.fecha, html:`<div class="todo"><span><span class="t">Fondo: apartar ${money(v)}</span><span class="m" style="display:block">${late ? `<b style="color:var(--bad-ink)">Pendiente desde ${relD(x.fecha)}</b>` : `Te entró ${relD(x.fecha)}`} · ${ingPct(x)}% de ${esc(x.fuente)} (${money(N(x.monto))})</span></span><button class="btn small ok" type="button" data-apartei="${esc(x.id)}">Ya lo aparté</button></div>`}); }));
+  S.deudas.filter(d => !deudaPagada(d) && d.fecha && d.fecha <= addD(t0, 3)).forEach(d => items.push({d:d.fecha, html:`<div class="todo"><span><span class="t">Pagarle a ${esc(deudaTit(d))} · ${money(N(d.monto))}</span><span class="m" style="display:block">${d.fecha < t0 ? `<b style="color:var(--bad-ink)">Deuda atrasada: era ${relD(d.fecha)}</b>` : `Deuda · se paga ${relD(d.fecha)}`}</span></span><button class="btn small ok" type="button" data-pague="${esc(d.id)}">Pagué</button></div>`}));
+  cobrosAbiertos().filter(c => c.fechaEsperada && c.fechaEsperada <= addD(t0, 3)).forEach(c => items.push({d:c.fechaEsperada, html:`<div class="todo"><span><span class="t">Cobrarle a ${esc(c.persona)} · ${money(cobroSaldo(c))}</span><span class="m" style="display:block">${c.fechaEsperada < t0 ? `<b style="color:var(--bad-ink)">Quedó de pagarte ${relD(c.fechaEsperada)}</b>` : `Quedó de pagarte ${relD(c.fechaEsperada)}`}</span></span><button class="btn small" type="button" data-mepago="${esc(c.id)}">Me pagó</button></div>`}));
   items.sort((a, b) => a.d < b.d ? -1 : 1);
-  AVISOS = items.map(i => i.av).concat(av); const nA = AVISOS.length;
-  $("av-pop").innerHTML = `<b class="av-h">Notificaciones</b>` + (nA ? AVISOS.map(([c, h, p]) => `<div class="av ${c}"><strong>${esc(h)}</strong>${esc(p)}</div>`).join("") : `<div class="av-no">No tienes notificaciones.</div>`);
+  AVISOS = avisosHoy(); const nA = AVISOS.length;
+  $("av-pop").innerHTML = `<b class="av-h">Notificaciones</b>` + (nA ? AVISOS.map(({c, h, p}) => `<div class="av ${c}"><strong>${esc(h)}</strong>${esc(p)}</div>`).join("") : `<div class="av-no">No tienes notificaciones.</div>`) + avPie();
   $("av-n").textContent = nA; $("av-n").classList.toggle("hide", !nA); $("av-bell").classList.toggle("vacia", !nA);
   $("av-bell").setAttribute("aria-label", nA ? `Notificaciones: ${nA}` : "Notificaciones: ninguna"); avAuto();
   $("hoy-todo-card").classList.toggle("hide", !items.length);
@@ -697,10 +710,8 @@ function renderHoy() {
 
 // ---------- GASTOS ----------
 // ---------- deudas ----------
-const deudaTit = d => d.quien || d.ref || "Deuda";
 const deudaSub = d => d.quien ? d.ref || "" : "";
 const deudaTxt = d => [d.quien, d.ref].filter(Boolean).join(" · ") || "esta deuda";
-const deudaPagada = d => !!(d.pagoId && S.movs.some(m => m.id === d.pagoId)) || !!d.pagada && !d.pagoId;
 function renderDeudas() {
   if (!$("deudas-list")) return; const t0 = today();
   const ab = S.deudas.filter(d => !deudaPagada(d)).sort((a, b) => (a.fecha || "9999") < (b.fecha || "9999") ? -1 : 1);
@@ -1241,6 +1252,33 @@ async function subirRespaldo(d) {
   ops.push(w => w.set(fbase, limpio(mergeConfig(d.config))));
   for (let i = 0; i < ops.length; i += 400) { const w = fdb.batch(); ops.slice(i, i + 400).forEach(f => f(w)); await w.commit(); }
 }
+// ---------- recordatorios en el dispositivo ----------
+let robot = null, recSub = null, recRef = null;
+const recPuede = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+function avPie() { if (mode !== "nube" || !fbase) return "";
+  const caja = t => `<div class="av-rec"><span>${t}</span></div>`, b = (id, t, g) => `<button class="btn small${g ? " ghost" : ""}" type="button" id="${id}">${t}</button>`;
+  if (!recPuede()) return caja(/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? "Para recibir recordatorios, agrega esta página a la pantalla de inicio desde Safari y ábrela desde ahí." : "Este navegador no permite recordatorios.");
+  if (Notification.permission === "denied") return caja("Los recordatorios están bloqueados. Permite las notificaciones de esta página en los ajustes del dispositivo.");
+  if (!robot) return caja("Los recordatorios en tus dispositivos aún no están encendidos.");
+  const dias = robot.ultima ? diffD(dayOf(robot.ultima), today()) : 0;
+  return `<div class="av-rec"><span>${recSub ? "Este dispositivo recibe un recordatorio cada mañana si hay algo pendiente." : "¿Quieres que te lo recuerde cada mañana en este dispositivo?"}${dias > 2 ? ` <b class="late">El robot no corre desde hace ${dias} días: revísalo en GitHub.</b>` : ""}</span>${recSub ? b("rec-no", "Desactivar", 1) : b("rec-si", "Activar recordatorios")}</div>`; }
+const recClave = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+async function recId(sub) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sub.endpoint)); return [...new Uint8Array(h)].slice(0, 16).map(x => x.toString(16).padStart(2, "0")).join(""); }
+async function recGuardar(sub) { recRef = fbase.collection("dispositivos").doc(await recId(sub)); recSub = sub; return recRef.set({sub:JSON.stringify(sub), creado:Date.now()}); }
+async function recInit() { fbase.collection("robot").doc("estado").onSnapshot(s => { robot = s.exists ? s.data() : null; renderHoy(); }, () => {});
+  if (!recPuede() || Notification.permission !== "granted") return;
+  try { const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (sub) { await recGuardar(sub); renderHoy(); } } catch (e) {} }
+async function recActivar(btn) { btn.disabled = true;
+  try { if (await Notification.requestPermission() !== "granted") { toast("Sin tu permiso no puedo enviarte recordatorios."); return; }
+    const reg = await navigator.serviceWorker.ready, viejo = await reg.pushManager.getSubscription(); if (viejo) await viejo.unsubscribe();
+    const sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:recClave(robot.clave)});
+    try { await recGuardar(sub); } catch (e) { recSub = null; await sub.unsubscribe().catch(() => {}); throw e; }
+    reg.showNotification("Finanzas", {body:"Listo. Así te llegarán los recordatorios.", icon:"icon-192.png", tag:"finanzas"}).catch(() => {});
+    toast("Recordatorios activados en este dispositivo.");
+  } catch (e) { toast("No se pudieron activar. Revisa tu conexión e inténtalo de nuevo."); }
+  finally { btn.disabled = false; renderHoy(); } }
+async function recQuitar() { const s = recSub, ref = recRef; recSub = recRef = null; if (s) await s.unsubscribe().catch(() => {}); if (ref) ref.delete().catch(() => {}); renderHoy(); }
+$("av-pop").addEventListener("click", e => { if (e.target.id === "rec-si") { e.stopPropagation(); recActivar(e.target); } if (e.target.id === "rec-no") { e.stopPropagation(); recQuitar().then(() => toast("Este dispositivo ya no recibe recordatorios.")); } });
 const AUTH_ERR = {"auth/invalid-credential":"El correo o la contraseña no coinciden.", "auth/wrong-password":"El correo o la contraseña no coinciden.", "auth/user-not-found":"El correo o la contraseña no coinciden.", "auth/invalid-email":"Escribe un correo válido.", "auth/too-many-requests":"Demasiados intentos. Espera unos minutos.", "auth/network-request-failed":"No hay conexión. Inténtalo de nuevo.", "auth/user-disabled":"Este usuario está desactivado."};
 const authErr = e => AUTH_ERR[e && e.code] || "No se pudo entrar. Inténtalo de nuevo.";
 async function initNube(cfg) {
@@ -1255,7 +1293,7 @@ async function initNube(cfg) {
     if (uid && (!u || u.uid !== uid)) { location.reload(); return; }
     document.body.classList.remove("espera"); document.body.classList.toggle("sin-sesion", !u);
     if (!u) { $("lg-mail").focus(); return; }
-    if (!uid) { uid = u.uid; $("salir").classList.remove("hide"); nubeStore(uid); }
+    if (!uid) { uid = u.uid; $("salir").classList.remove("hide"); nubeStore(uid); recInit(); }
   });
 }
 $("lg-form").addEventListener("submit", async e => { e.preventDefault(); const b = $("lg-go"); $("lg-err").textContent = ""; b.disabled = true;
@@ -1264,7 +1302,7 @@ $("lg-olvido").addEventListener("click", async () => { const m = $("lg-mail").va
   try { await fauth.sendPasswordResetEmail(m); $("lg-err").textContent = "Si ese correo tiene usuario, te llegará un enlace para cambiar la contraseña."; } catch (er) { $("lg-err").textContent = authErr(er); } });
 $("salir").addEventListener("click", async () => {
   if (!await ask("¿Cerrar sesión en este dispositivo? Tus registros siguen en tu cuenta y se quitan de aquí.")) return;
-  const b = $("salir"); b.disabled = true;
+  const b = $("salir"); b.disabled = true; await recQuitar();
   await new Promise(r => setTimeout(r, 400)); // deja salir los ajustes en cola
   const subido = await Promise.race([fdb.waitForPendingWrites().then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 6000))]);
   if (!subido && !await ask("Hay cambios de este dispositivo que aún no se han subido. Si cierras sesión ahora, se pierden.", "Cerrar y perderlos")) { b.disabled = false; return; }

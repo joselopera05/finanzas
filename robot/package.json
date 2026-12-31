@@ -1,0 +1,1 @@
+{"name":"finanzas-robot","private":true,"version":"1.0.0","scripts":{"start":"node recordar.js"},"dependencies":{"firebase-admin":"14.7.0","web-push":"4.0.0"}}
