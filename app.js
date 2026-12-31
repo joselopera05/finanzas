@@ -601,8 +601,10 @@ function renderKstrip() {
     return `<div class="foot"><span class="dl ${cls}">${up ? "▲" : "▼"} ${Math.abs(Math.round(d))}%</span><span>Vs. mes pasado</span></div>`; };
   const cab = (ic, lab) => `<div class="lab"><i>${ic}</i>${lab}</div>`, uso = t.ing ? Math.round(t.gas / t.ing * 100) : 0;
   const mini = (tipo, v, ic, lab, val, foot) => `<button type="button" class="ks mini ${tipo}" data-goview="${v}">${cab(ic, lab)}<div class="val">${val}</div>${foot}${miniSVG(tipo)}</button>`;
+  const t0 = today(), sg = (C.sinGasto || []).includes(t0), gastoHoy = S.movs.some(x => x.tipo === "gasto" && x.fecha === t0);
   const html = `<div class="ks saldo" style="--kc:var(--blue)"><div class="sd-i">${cab(IC.wallet, "Saldo del mes")}<div class="val${t.disp < 0 ? " neg" : ""}">${money(t.disp)}</div>${pct(t.disp, p.disp)}</div>
-      ${t.ing ? `<div class="sd-u"><div class="sd-t"><span>Gastaste</span><b>${uso}% de lo que te entró</b></div><div class="progress"><i style="width:${Math.min(100, uso)}%;background:var(--${uso > 100 ? "red" : "blue"})"></i></div></div>` : ""}</div>`
+      ${t.ing ? `<div class="sd-u"><div class="sd-t"><span>Gastaste</span><b>${uso}% de lo que te entró</b></div><div class="progress"><i style="width:${Math.min(100, uso)}%;background:var(--${uso > 100 ? "red" : "blue"})"></i></div></div>` : ""}
+      ${gastoHoy ? "" : `<button type="button" class="no-g" id="no-gaste" aria-pressed="${sg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Hoy no gasté</button>`}</div>`
     + mini("ingreso", "ingresos", IC.up, "Ingresos", money(t.ing), pct(t.ing, p.ing)) + mini("gasto", "gastos", IC.down, "Gastos", money(t.gas), pct(t.gas, p.gas, true));
   if (html !== ksHTML) $("kstrip").innerHTML = ksHTML = html; // sin cambios no se repite la animacion
 }
@@ -719,9 +721,6 @@ function renderHoy() {
   const gW = S.movs.filter(x => x.tipo === "gasto" && x.fecha >= wk && x.fecha <= addD(wk, 6)).reduce((s, x) => s + N(x.monto), 0);
   const tm = tot(movsMes(cm));
   $("hoy-kpis").innerHTML = kpi("Gastado hoy", money(gH), "", "durazno") + kpi("Esta semana", money(gW), "", "cielo");
-  const rr = rachaReg(), rp = rachaFondo(), sg = (C.sinGasto || []).includes(t0);
-  $("hoy-rachas").innerHTML = `<div class="lab">Racha</div><div class="val">${ico("flame","fl")}${rr.n} <small>${pl(rr.n,"día","días")}</small></div>
-    <div class="sub">${rp.total ? `<span class="rp">${rp.n} ${pl(rp.n,"semana","semanas")} de fondo cumplidas · </span>` : ""}${!rr.hoy || sg ? `<button class="linkbtn" type="button" id="no-gaste">${sg ? "Quitar “hoy no gasté”" : "Hoy no gasté"}</button>` : "Hoy ✓"}</div>`;
   // para no olvidar
   const items = [];
   fijosProximos().forEach(o => items.push({d:o.d, html:`<div class="todo"><span><span class="t">${esc(o.f.nombre)} · ${money(N(o.f.monto))}</span><span class="m" style="display:block">${o.dias < 0 ? `<b style="color:var(--bad-ink)">Se venció ${relD(o.d)}</b>` : `Pago mensual · vence ${relD(o.d)}`}</span></span><button class="btn small" type="button" data-pagar="${esc(o.f.id)}|${o.m}">Pagado</button></div>`}));
@@ -1953,7 +1952,7 @@ document.addEventListener("click", async e => {
   const ddl = e.target.closest("[data-deudadel]"); if (ddl) { const d = S.deudas.find(x => x.id === ddl.dataset.deudadel); if (!d || !store) return;
     if (!await ask(`¿Borrar "${deudaTxt(d)}" de la lista? El gasto que registraste al pagarla se queda.`)) return; try { await store.del("deudas", d.id); toast("Borrada."); } catch (er) { toast("No se pudo borrar."); } return; }
   const pg = e.target.closest("[data-pagar]"); if (pg) { const [id, m] = pg.dataset.pagar.split("|"); pg.disabled = true; await pagarFijo(id, m, true); return; }
-  if (e.target.id === "no-gaste") { const t0 = today(), s = new Set(C.sinGasto || []); if (s.has(t0)) s.delete(t0); else s.add(t0);
+  if (e.target.closest("#no-gaste")) { const t0 = today(), s = new Set(C.sinGasto || []); if (s.has(t0)) s.delete(t0); else s.add(t0);
     C.sinGasto = [...s].sort().slice(-400); saveConfig(); toast(s.has(t0) ? "Anotado: hoy no gastaste." : "Quitado."); return; }
   if (e.target.id === "go-pres") { showView("pres"); return; }
   if (e.target.closest("#g-unf")) { gCat = ""; verGI.g = "cat"; renderGastos(); return; }

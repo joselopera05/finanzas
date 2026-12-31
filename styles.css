@@ -574,10 +574,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:3px;backgroun
 /* ===== Hoy sin huecos ===== */
 .trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .trio .kpi{min-height:110px}
-.trio #hoy-rachas{grid-column:1 / -1;--kc:#F97316}
-.racha-k .val small{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
-.racha-k .sub{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-@media (min-width:860px){.trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.trio #hoy-rachas{grid-column:auto}}
+@media (min-width:860px){.trio{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
 /* ===== + por categoría de ahorro ===== */
 .ahc{grid-template-columns:10px minmax(0,1fr) auto 30px}
 .ahc .progress{grid-column:2 / 4}
@@ -788,10 +785,6 @@ nav.tabs-bottom button:active .ico{transform:scale(.88)}
 .av.ok{background:var(--p-green)!important}.av.ok::before{content:"✓";background:var(--green);font-size:12px}.av.ok strong{color:var(--green-ink)}
 .notice{border:0!important;border-radius:14px;background:var(--p-orange)}
 /* racha tipo widget */
-.racha-k{background:linear-gradient(160deg,#FFF4E5,#FFE4C4)!important}
-.racha-k .lab{color:var(--orange-ink)!important}
-.racha-k .val{display:flex;align-items:center;gap:4px}
-.racha-k .val .ic-i{width:26px;height:26px;margin:0}
 /* barras de progreso */
 .progress{height:8px;background:var(--fill)!important;border-radius:999px}
 .progress i{border-radius:999px;transition:width 600ms cubic-bezier(.2,.8,.2,1)}
@@ -1096,12 +1089,9 @@ td.pos,.pos{color:var(--green-ink)}td.neg,.neg{color:var(--red-ink)}
 #view-hoy .sem-nums b{font-size:17px}
 #view-hoy .debt-box{padding:7px 10px;margin-top:6px;font-size:12px}
 #view-hoy .debt-box b{font-size:13px}
-#view-hoy .trio{gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
-#view-hoy .trio #hoy-rachas{grid-column:auto}
+#view-hoy .trio{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 #view-hoy .rp{display:none}
 #view-hoy .trio .kpi .lab{white-space:nowrap}
-#view-hoy .racha-k .val small{font-size:12px}
-#view-hoy .racha-k .val .ic-i{width:18px;height:18px}
 #view-hoy .trio .kpi{min-height:0;padding:10px 12px;gap:4px;border-radius:14px}
 #view-hoy .trio .kpi .val{font-size:16px}
 #view-hoy .trio .kpi .lab{font-size:11px}
@@ -1195,7 +1185,6 @@ html[data-theme="dark"]{color-scheme:dark;
   --k-mez:#1C1C1E;--k-mez-t:#fff;--k-seg:#636366;--k-campo:#3A3A3C;
   --k-suave:#2C2C2E;--k-suave2:#2C2C2E;--k-suave3:#2C2C2E;--k-boton:#2C2C2E;--k-borde:#545458;--k-gris:#8E8E93;--k-gris2:#98989F;--k-ok:rgba(48,209,88,.18);--k-ok-b:rgba(48,209,88,.18);--k-ok-b2:rgba(48,209,88,.18);--k-ok-t:#30D158;--k-ok-t2:#30D158;--k-ok-t3:#30D158;--k-mid:rgba(255,146,48,.2);--k-mid-b:rgba(255,146,48,.2);--k-mid-b2:rgba(255,146,48,.2);--k-mid-b3:rgba(255,146,48,.2);--k-mid-t:#FFA056;--k-mid-t2:#FFA056;--k-bad:rgba(255,66,69,.2);--k-bad-b:rgba(255,66,69,.2);--k-bad-b2:rgba(255,66,69,.2);--k-bad-t:#FF6165;--k-bad-t2:#FF6165;--k-bad-t3:#FF6165;--k-bad2:rgba(255,66,69,.2);--k-info:rgba(0,145,255,.2);--k-info-b:rgba(0,145,255,.2);--k-info-t:#5CB8FF;--k-lila:rgba(109,124,255,.22);--k-lila2:rgba(109,124,255,.22);--k-lila-t:#A7A3FF;--k-lila-t2:#A7A3FF;--k-lila-t3:#A7A3FF;--k-agua:rgba(0,210,224,.2);--k-agua-t:#00D2E0;--k-riel:rgba(118,118,128,.36);--k-riel2:rgba(118,118,128,.36);--k-vidrio:rgba(28,28,30,.78);--k-aviso:rgba(58,58,60,.94);--k-linea:rgba(84,84,88,.65);--k-velo:rgba(0,0,0,.6)}
 html[data-theme="dark"],html[data-theme="dark"] body[data-epoca]{--accent:#0091FF;--accent-soft:rgba(0,145,255,.2);--g1:#0091FF;--g2:#0091FF;--gs:rgba(0,0,0,.4)}
-html[data-theme="dark"] .racha-k{background:linear-gradient(160deg,#4A2C10,#33200E)!important}
 /* verdes y azules mas hondos donde encima va texto blanco */
 html[data-theme="dark"] .btn.ok,html[data-theme="dark"] .dpill.up{background:#1C8F3E!important}
 html[data-theme="dark"] .fd-day[aria-checked="true"]{background:#008E99}
@@ -1335,3 +1324,8 @@ body:is(.sin-sesion,.espera)>.tuerca{display:none!important}
 .ep-opt span{font-size:13px;color:var(--muted)}.ep-opt .act{font-size:12px;font-weight:700;color:var(--green-ink)}.ep-opt .act:empty{display:none}
 .ep-opt[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ep)}
 #toast{align-items:center;gap:12px;width:max-content}#toast .undo{border:0;background:var(--blue);color:#fff;font-weight:700;border-radius:10px;padding:7px 12px;min-height:36px;font-size:14px;flex:none}
+/* boton pequeno "Hoy no gaste" en Saldo del mes */
+.no-g{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 12px 0 9px;border:0;border-radius:999px;background:var(--fill);color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap;transition:background .2s,color .2s,transform .12s}
+.no-g::after{content:"";position:absolute;inset:-6px}.no-g svg{width:15px;height:15px;flex:none}.no-g:active{transform:scale(.95)}
+.no-g[aria-pressed="true"]{background:var(--p-green);color:var(--green-ink)}
+@media (min-width:860px){.no-g{position:relative;top:auto;right:auto;flex:none}}
