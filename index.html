@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finanzas</title>
+<meta name="description" content="Control de gastos, ingresos, presupuesto y ahorro. Los datos se guardan en tu dispositivo.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#F2F2F7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="hoy">
+<main id="login" class="card"><h1>Finanzas</h1><p class="hint">Entra con tu usuario para ver tus registros en este dispositivo.</p>
+  <form id="lg-form"><div class="fld"><label for="lg-mail">Correo</label><input class="inp" id="lg-mail" type="email" autocomplete="username" required></div>
+  <div class="fld"><label for="lg-pass">Contraseña</label><input class="inp" id="lg-pass" type="password" autocomplete="current-password" required></div>
+  <p class="err" id="lg-err" role="alert"></p>
+  <div class="actions"><button class="btn" type="submit" id="lg-go">Entrar</button><button class="btn ghost" type="button" id="lg-olvido">Olvidé mi contraseña</button></div></form></main>
+<div class="wrap">
+  <header class="top">
+    <div class="top-in">
+      <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg></span><span><span class="date" id="hoy-fecha"></span><span id="nube" class="hide" role="status"></span></span><button type="button" id="av-bell" class="av-bell hide" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><i id="av-n"></i></button><div id="av-pop" class="av-pop hide" role="dialog" aria-label="Avisos"></div></div>
+      <div class="top-act">
+        <button class="ep-pill" type="button" id="epoca-btn" title="Toca para cambiar de época"><span class="ep-ico" id="epoca-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg></span><span class="ep-t"><small>Estoy en</small><b id="epoca-txt">Vacaciones</b></span><svg class="ep-sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></button>
+        <button class="btn small ghost hide" type="button" id="top-install">Instalar como app</button>
+        <button class="btn small ghost" type="button" id="top-sum">Copiar resumen</button>
+        <button class="btn small top-add" type="button" id="top-add">+ Registrar</button>
+      </div>
+    </div>
+  </header>
+  <nav class="tabs-top" role="tablist" aria-label="Secciones">
+    <button role="tab" data-view="hoy" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Hoy</button>
+    <button role="tab" data-view="gastos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Gastos</button>
+    <button role="tab" data-view="ingresos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Ingresos</button>
+    <button role="tab" data-view="pres" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/></svg>Presupuesto</button>
+    <button role="tab" data-view="ahorro" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a7 6 0 0 1 13 0v3l2 1v3h-3l-1 2h-2l-.5-1.5h-5L8 20H6l-1-3a6 6 0 0 1 0-6z"/><path d="M10 7.5h4"/></svg>Ahorro</button>
+    <button role="tab" data-view="compras" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Ideas de compra</button>
+    <button role="tab" data-view="panel" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Análisis</button>
+  </nav>
+
+  <div id="notice" class="notice" role="status"></div>
+
+  <div class="card hide" id="inicio" style="margin-top:14px"><h2>Empieza aquí</h2>
+    <p class="hint" id="inicio-t">Tus registros se guardan solo en este dispositivo. En el celular, agrega primero esta página a la pantalla de inicio y ábrela desde ahí: así no se pierden. Luego carga tu respaldo o registra tu primer movimiento.</p>
+    <div class="actions"><label class="btn img-up" style="display:inline-grid;place-items:center">Cargar mi respaldo<input type="file" accept=".json,application/json" class="bk-file" aria-label="Cargar mi respaldo"></label></div></div>
+
+  <!-- HOY -->
+  <section id="view-hoy" class="view on" aria-label="Hoy">
+    <div class="bento">
+      <div class="qa s12">
+        <button type="button" class="qbtn g" data-new="gasto" aria-label="Gasto"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></button>
+        <button type="button" class="qbtn i" data-new="ingreso" aria-label="Ingreso"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></button>
+        <button type="button" class="qbtn c" data-new="compra" aria-label="Idea de compra"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span></button>
+      </div>
+      <div class="kstrip s12" id="kstrip"></div>
+      <div class="card s6 caja-c tr">
+        <div class="caja-h"><span class="caja-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span><div><b>Transferencia</b><small>Bancos, Nequi, Daviplata y tarjeta</small></div></div>
+        <div class="caja-v" id="cj-tr"></div>
+        <div id="cj-tr-b"></div>
+        <div class="caja-s" id="cj-tr-s"></div>
+        <div class="caja-a"><button class="btn" type="button" data-caja="retirar">Retirar</button><button class="btn ghost" type="button" data-caja="ajuste-tr">Ajustar</button></div>
+      </div>
+      <div class="card s6 caja-c ef">
+        <div class="caja-h"><span class="caja-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></span><div><b>Efectivo</b><small>La plata que tienes en la mano</small></div></div>
+        <div class="caja-v" id="cj-ef"></div>
+        <div id="cj-ef-b"></div>
+        <div class="caja-s" id="cj-ef-s"></div>
+        <div class="caja-a"><button class="btn" type="button" data-caja="consignar">Consignar</button><button class="btn ghost" type="button" data-caja="ajuste-ef">Ajustar</button></div>
+      </div>
+      <div class="card s4 dc-card debo">
+        <div class="h-row"><h2>Deudas</h2><button class="btn small" type="button" data-dcnew="deuda" aria-label="Agregar deuda">+ Deuda</button></div>
+        <div class="dc-h"><span class="l">Debes</span><b id="dc-debo"></b></div><div id="dc-debo-l"></div>
+        <button class="linkbtn" type="button" data-goview="gastos">Ver todas</button>
+      </div>
+      <div class="card s4 dc-card meDeben">
+        <div class="h-row"><h2>Por cobrar</h2><button class="btn small" type="button" data-new="cobro" aria-label="Agregar cuenta por cobrar">+ Por cobrar</button></div>
+        <div class="dc-h"><span class="l">Te deben</span><b id="dc-deben"></b></div><div id="dc-deben-l"></div>
+        <button class="linkbtn" type="button" data-goview="ingresos">Ver todas</button>
+      </div>
+      <div class="card s4 dc-card mens">
+        <div class="h-row"><h2>Pagos mensuales</h2><button class="btn small" type="button" data-fjnew aria-label="Agregar pago mensual">+ Pago</button></div>
+        <div class="dc-h"><span class="l">Pendiente</span><b id="dc-mens"></b></div><div id="dc-mens-l"></div>
+        <button class="linkbtn" type="button" data-goview="gastos">Ver todos</button>
+      </div>
+      <div class="card s12 sem-card">
+        <div class="h-row"><h2>Plata semanal</h2><span class="muted" style="font-size:13px" id="sem-rg"></span></div>
+        <div id="sem-body"></div>
+        <details class="fold sem-fold hide" id="sem-fold"><summary id="sem-fold-s">Ver gastos de la semana</summary><div class="list" id="sem-list"></div></details>
+      </div>
+      <div class="card s12 hide" id="cj-card">
+        <div class="h-row"><h2>Retiros, consignaciones y ajustes</h2><span class="muted" style="font-size:13px" id="cj-n"></span></div>
+        <p class="hint">Toca uno para editarlo o borrarlo.</p>
+        <div id="cj-list" style="margin-top:6px"></div>
+      </div>
+      <div class="trio s12"><div id="hoy-kpis" style="display:contents"></div><div class="kpi racha-k" id="hoy-rachas"></div></div>
+      <div class="card s12">
+        <div class="h-row"><h2>Pendientes</h2><button class="badge" type="button" data-new="pendiente">+ Pendiente</button></div>
+        <div id="pend-list" style="margin-top:6px"></div>
+      </div>
+      <div class="card s12" id="hoy-todo-card">
+        <h2>Para no olvidar</h2>
+        <div id="hoy-todo" style="margin-top:4px"></div>
+      </div>
+      <div class="avisos s12" id="hoy-avisos"></div>
+      <div class="card s12">
+        <details class="fold hoy-fold" id="hoy-fold"><summary><span class="hf-t">Movimientos de hoy<small id="hoy-n"></small></span></summary>
+          <div id="hoy-list" style="margin-top:6px"></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- GASTOS -->
+  <section id="view-gastos" class="view" aria-label="Gastos">
+    <div class="bento">
+      <div class="card s4 tot-card">
+        <div class="h-row"><select class="inp sm" id="g-mes" aria-label="Mes"></select><button class="btn small" type="button" data-new="gasto">+ Gasto</button></div>
+        <div class="big-tot sm"><div><div class="l">Te salió</div><div class="v" id="g-tot"></div></div></div>
+        <div class="l muted" id="g-tot-h" style="font-size:13px;font-weight:500"></div>
+        <div id="g-cats-list" style="margin-top:4px"></div>
+      </div>
+      <div class="card s8 hero tall2">
+        <div class="h-row"><h2 id="g-list-t">Gastos del mes</h2><span id="g-filter"></span></div>
+        <p class="hint">Toca cualquier registro para editarlo o borrarlo. Toca una categoría a la izquierda para ver solo esos gastos.</p>
+        <input class="inp sm" id="g-q" type="search" placeholder="Buscar: tinto, pasaje, almuerzo…" aria-label="Buscar gasto" style="margin-top:12px">
+        <div id="g-list" style="margin-top:6px"></div>
+      </div>
+      <div class="card s4">
+        <div class="h-row"><h2>Pagos mensuales</h2><button class="btn small" type="button" id="fijo-add">Agregar</button></div>
+        <p class="hint">Suscripciones, créditos, plan de celular, servicios. Marca “Pagado” y queda como gasto.</p>
+        <div id="fijos-tot" class="muted" style="font-size:13px;font-weight:600;margin-top:10px"></div>
+        <div class="list" id="fijos-list"></div>
+      </div>
+      <div class="card s12 deudas-card">
+        <div class="h-row"><h2>Deudas</h2><button class="btn small" type="button" id="deuda-add">Agregar</button></div>
+        <p class="hint">Lo que debes: cuánto, a quién, por qué y cuándo lo pagas. Toca <b>Pagué</b> y queda como gasto.</p>
+        <div id="deudas-tot" class="deudas-tot"></div>
+        <div class="deudas-grid" id="deudas-list"></div>
+        <details class="fold hide" style="margin-top:14px" id="deudas-fold"><summary style="font-size:15px">Ya pagadas</summary><div class="list" id="deudas-pagadas"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- INGRESOS -->
+  <section id="view-ingresos" class="view" aria-label="Ingresos">
+    <div class="bento">
+      <div class="card s4 tot-card">
+        <div class="h-row"><select class="inp sm" id="i-mes" aria-label="Mes"></select><button class="btn small" type="button" data-new="ingreso">+ Ingreso</button></div>
+        <div class="big-tot sm"><div><div class="l">Te entró</div><div class="v" id="i-tot"></div></div></div>
+        <div class="l muted" id="i-tot-h" style="font-size:13px;font-weight:500"></div>
+        <div id="i-fuentes" style="margin-top:4px"></div>
+      </div>
+      <div class="card s8 hero tall2">
+        <h2>Ingresos del mes</h2>
+        <p class="hint">Toca cualquier registro para editarlo o borrarlo.</p>
+        <div id="i-list" style="margin-top:6px"></div>
+      </div>
+      <div class="card s4">
+        <div class="h-row"><h2>Por cobrar</h2><button class="btn small" type="button" data-new="cobro">Agregar</button></div>
+        <p class="hint">Plata que te deben. Al tocar “Me pagó” se suma a tus ingresos.</p>
+        <div id="cobros-tot" style="font-size:13.5px;font-weight:600;margin-top:10px"></div>
+        <div class="list" id="cobros-list"></div>
+        <details class="fold" style="margin-top:14px" id="cobrados-fold"><summary style="font-size:15px">Ya cobradas</summary><div class="list" id="cobrados-list"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRESUPUESTO -->
+  <section id="view-pres" class="view" aria-label="Presupuesto">
+    <div class="bento">
+      <div class="card s8 hero">
+        <div class="h-row"><h2 id="pres-t"></h2><div class="badges"><span class="pill ac" id="pres-modo"></span><button class="badge" type="button" id="topes-open"><span class="ic-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>Definir topes</button></div></div>
+        <p class="hint">Cuánto llevas gastado frente al tope de cada categoría. La raya marca el día del mes.</p>
+        <div id="pres-bars" class="cat-grid" style="margin-top:6px"></div>
+      </div>
+      <div class="card s4">
+        <h2>Resumen</h2>
+        <div id="pres-sum" class="pres-sum"></div>
+        <div class="explain"><b>¿Qué es el presupuesto?</b> Es el tope que tú decides gastar al mes en cada categoría. Te aviso al llegar al 80% y cuando te pases. Hay un presupuesto para <b>Vacaciones</b> y otro para cuando estás <b>Estudiando</b>: se usa el de la época que tengas marcada arriba.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AHORRO -->
+  <section id="view-ahorro" class="view" aria-label="Ahorro">
+    <div class="bento">
+      <div class="kpis k3 s12" id="ah-kpis"></div>
+      <div class="card s7 hero fondo-card">
+        <div class="h-row"><h2 class="eyebrow"><span class="ic-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.5 2.8v5.8c0 4.6-3.1 8.6-7.5 9.8-4.4-1.2-7.5-5.2-7.5-9.8V5.6z"/></svg></span>Fondo</h2><span class="pill ac" id="fd-racha"></span></div>
+        <p class="hint">Tu ahorro fijo para emergencias. Apartas un porcentaje de cada ingreso que se ahorra (no de tu plata semanal) apenas te entra, y solo lo sacas si de verdad lo necesitas.</p>
+        <div class="fd-big"><span class="l">Tienes en el fondo</span><b id="fd-saldo"></b></div>
+        <div class="fd-set">
+          <div class="fd-lab"><span>De cada ingreso que se ahorra aparto</span><output id="fd-pct-o"></output></div>
+          <div class="range-row fd-range"><input type="range" id="fd-pct" min="1" max="50" step="1" aria-label="Porcentaje que apartas de cada ingreso"></div>
+          <div class="fd-lab"><span>Mi semana cierra el</span><b id="fd-dia-t"></b></div>
+          <div class="fd-days" id="fd-dia" role="radiogroup" aria-label="Día en que cierra la semana"></div>
+        </div>
+        <div id="fd-semana"></div>
+        <div id="fd-sobro"></div>
+        <div class="actions"><button class="btn" type="button" data-fondo="abonar">Abonar</button><button class="btn ghost" type="button" data-fondo="retirar">Retirar</button></div>
+        <div id="fd-movs" style="margin-top:8px"></div>
+      </div>
+      <div class="card s5">
+        <div class="h-row"><h2>¿Para qué ahorras?</h2><button class="badge" type="button" id="ahcat-new">+ Categoría</button></div>
+        <p class="hint">Ahorros con una finalidad. Toca el nombre para ponerle objetivo, fecha o hacerlo en compañía.</p>
+        <div id="ah-cats" style="margin-top:6px"></div>
+        <div class="actions"><button class="btn ghost small" type="button" data-new="ahorro">Pasé o saqué de Ahorro</button></div>
+      </div>
+      <div class="card s12">
+        <details class="fold"><summary>Historial de ahorro</summary><p class="hint">Toca cualquier registro para editarlo o borrarlo.</p><div id="ah-hist" style="margin-top:6px"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPRAS -->
+  <section id="view-compras" class="view" aria-label="Ideas de compra">
+    <div class="bento">
+      <div class="kpis k3 s12" id="cp-kpis"></div>
+      <div class="cp-bar s12">
+        <button class="btn" type="button" data-new="compra">+ Idea de compra</button>
+        <div class="seg" id="cp-f" role="group" aria-label="Filtrar por prioridad" style="margin-top:0">
+          <button type="button" data-f="" aria-pressed="true">Todas</button>
+          <button type="button" data-f="Necesito" aria-pressed="false">Necesito</button>
+          <button type="button" data-f="Quiero" aria-pressed="false">Quiero</button>
+        </div>
+        <button class="badge" type="button" id="sec-open"><span class="ic-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>Secciones</button>
+      </div>
+      <div class="card s12 acc-card" id="cp-acc"></div>
+    </div>
+  </section>
+
+  <!-- PANEL -->
+  <section id="view-panel" class="view" aria-label="Análisis">
+    <div class="bento">
+      <div class="h-row s12"><h2 style="font-size:20px">Análisis del mes</h2><select class="inp sm" id="pn-mes" style="max-width:220px" aria-label="Mes"></select></div>
+      <div class="insights s12" id="pn-ins"></div>
+      <div class="card s12"><h2>Cómo va el mes</h2><div class="gauges" id="pn-rings"></div></div>
+      <div class="kgrid s12" id="pn-kpis"></div>
+      <div class="card s7 lift"><div class="h-row"><h2>Evolución del mes</h2><span class="pill ac" id="flujo-v"></span></div><p class="hint" id="flujo-h"></p><div id="sm-flujo"></div><div class="chart-box" id="ch-flujo"></div></div>
+      <div class="card s5 tall">
+        <h2>Cierre del mes</h2>
+        <p class="hint">Lo que dicen tus números.</p>
+        <div class="diag" id="pn-diag"></div>
+      </div>
+      <div class="card s7 lift"><div class="h-row"><h2>Ingresos vs. gastos</h2><div class="legend" style="margin:0"><span><i style="background:#34C759"></i>Ingresos</span><span><i style="background:#FF383C"></i>Gastos</span><span><i style="background:#6155F5"></i>Ahorro</span></div></div><p class="hint">Últimos 6 meses.</p><div id="sm-ige"></div><div class="chart-box" id="ch-ige"></div></div>
+      <div class="card s7 lift"><h2>Gastos por categoría</h2><div id="ch-dona"></div></div>
+      <div class="card s12">
+        <div class="h-row"><h2>Vacaciones vs. Estudiando</h2><button class="badge" type="button" id="ep-open">Fechas de cada época</button></div>
+        <p class="hint">Promedios por cada 30 días en cada época, según la fecha de cada registro.</p>
+        <div class="ep-grid">
+          <div><div class="chart-box" id="ch-epocas"></div></div>
+          <div><div class="table-wrap" id="ep-table"></div><div class="diag" id="ep-diag"></div></div>
+        </div>
+      </div>
+      <div class="card s12">
+        <h2>Esperado vs. real</h2>
+        <h3 class="sub-h">Presupuesto por categoría</h3>
+        <p class="hint">Lo pagado con plata ahorrada para esa compra no cuenta contra el presupuesto.</p>
+        <div class="table-wrap" id="evr-cat"></div>
+        <h3 class="sub-h">Meses anteriores</h3>
+        <div class="table-wrap" id="evr-hist"></div>
+        <h3 class="sub-h">Fondo semanal</h3>
+        <p class="hint">Esperado = el porcentaje de lo que te entró cada semana. Real = lo que apartaste.</p>
+        <div class="table-wrap" id="evr-metas"></div>
+        <h3 class="sub-h">Ahorros con objetivo</h3>
+        <div class="table-wrap" id="evr-ahcat"></div>
+        <h3 class="sub-h">Pagos mensuales</h3>
+        <div class="table-wrap" id="evr-fijos"></div>
+        <h3 class="sub-h">Compras hechas: estimado vs. real</h3>
+        <div class="table-wrap" id="evr-comp"></div>
+      </div>
+      <div class="card s6 lift"><h2>Ingresos por fuente</h2><div id="sm-fuente"></div><div class="legend" id="lg-fuente"></div><div class="chart-box" id="ch-fuente"></div></div>
+      <div class="card s6 lift"><h2>Ahorro acumulado</h2><div id="sm-ah"></div><div class="chart-box" id="ch-ah-acum"></div></div>
+      <div class="card s6">
+        <div class="h-row"><h2>Gastos hormiga</h2>
+          <label class="muted" style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px">Hasta <input class="inp sm money" id="hor-u" inputmode="numeric" style="width:120px"></label></div>
+        <p class="hint">Gastos pequeños con el mismo concepto que se repiten en el mes.</p>
+        <div class="table-wrap" id="hormiga"></div>
+      </div>
+      <div class="card s6">
+        <h2>Resumen y exportar</h2>
+        <p class="hint">El resumen es del mes elegido arriba; puedes pegárselo a Claude u otro asistente. El CSV trae todos tus registros.</p>
+        <div class="actions">
+          <button class="btn" type="button" id="pn-sum">Copiar resumen para Claude</button>
+          <button class="btn ghost" type="button" id="pn-csv">Exportar a CSV</button>
+        </div>
+        <textarea class="out hide" id="pn-out" aria-label="Texto para copiar" readonly></textarea>
+        <p class="hint" id="pn-datos" style="margin-top:14px"></p>
+        <div class="actions"><button class="btn ghost hide" type="button" id="salir">Cerrar sesión</button></div><div class="actions"><button class="btn" type="button" id="bk-save">Descargar respaldo</button><label class="btn ghost img-up" style="display:inline-grid;place-items:center">Cargar respaldo<input type="file" accept=".json,application/json" class="bk-file" aria-label="Cargar respaldo"></label></div>
+        <div class="danger-zone"><b>¿Empezar de cero?</b><span>Borra todos tus registros (gastos, ingresos, ahorros, ideas de compra, pagos, cuentas por cobrar, deudas, pendientes, retiros y consignaciones). Tus categorías, topes y ajustes se quedan.</span><button class="btn small danger" type="button" id="reset-all">Borrar todos mis registros</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<button id="fab" type="button" aria-label="Registrar algo" class="hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<nav class="tabs-bottom" aria-label="Secciones">
+  <button data-view="hoy" aria-selected="true"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>Hoy</button>
+  <button data-view="gastos" aria-selected="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>Gastos</button>
+  <button data-view="ingresos" aria-selected="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>Ingresos</button>
+  <button data-view="pres" aria-selected="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/></svg></span>Presup.</button>
+  <button data-view="ahorro" aria-selected="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a7 6 0 0 1 13 0v3l2 1v3h-3l-1 2h-2l-.5-1.5h-5L8 20H6l-1-3a6 6 0 0 1 0-6z"/><path d="M10 7.5h4"/></svg></span>Ahorro</button>
+  <button data-view="compras" aria-selected="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>Compras</button>
+  <button data-view="panel" aria-selected="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Análisis</button>
+</nav>
+
+<!-- hoja: secciones de ideas de compra -->
+<div class="sheet hide" id="sh-secs" role="dialog" aria-modal="true" aria-labelledby="secs-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="secs-title">Secciones</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <p class="hint">Cámbiales el nombre o el color, o quítalas. Las ideas de una sección que quites pasan a Otros.</p>
+    <div id="sec-ed" style="margin-top:6px"></div>
+    <div class="actions"><button class="btn ghost small" type="button" id="sec-add">+ Sección</button><button class="btn small" type="button" data-close>Listo</button></div>
+  </div>
+</div>
+
+<!-- hoja: categoría de ahorro -->
+<div class="sheet hide" id="sh-ahcat" role="dialog" aria-modal="true" aria-labelledby="hc-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="hc-title">Categoría de ahorro</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="g2" style="grid-template-columns:minmax(0,1fr) 56px">
+      <div class="fld"><label for="hc-nom">¿Para qué es?</label><input class="inp" id="hc-nom" placeholder="Ej: Viaje a Cartagena, Moto" autocomplete="off"></div>
+      <div class="fld"><label for="hc-col">Color</label><input type="color" id="hc-col" style="width:56px;height:46px"></div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label for="hc-obj">Objetivo (opcional)</label><input class="inp money" id="hc-obj" inputmode="numeric" placeholder="$0"></div>
+      <div class="fld"><label for="hc-fecha">¿Para cuándo? (opcional)</label><input class="inp" type="date" id="hc-fecha"></div>
+    </div>
+    <label class="chk-line"><input type="checkbox" id="hc-comp"> Ahorro en compañía</label>
+    <div class="fld hide" id="hc-con-w"><label for="hc-con">¿Con quién?</label><input class="inp" id="hc-con" placeholder="Ej: Ana, Juan" autocomplete="off"><p class="hint">Separa los nombres con coma. Lo que ellos aporten no cuenta en tus ingresos ni en tus gastos.</p></div>
+    <div class="fld hide" id="hc-ap-w"><span class="lb">Aportes de tus compañeros</span><div id="hc-ap"></div></div>
+    <p class="err" id="hc-err" role="alert"></p>
+    <div class="actions"><button class="btn" type="button" id="hc-save">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn danger hide" type="button" id="hc-del">Borrar categoría</button></div>
+  </div>
+</div>
+
+<!-- hoja: retirar del fondo -->
+<div class="sheet hide" id="sh-fret" role="dialog" aria-modal="true" aria-labelledby="fr-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="fr-title">Retirar del fondo</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <p class="hint" id="fr-h"></p>
+    <div class="fld"><label for="fr-monto">¿Cuánto?</label><input class="inp amount money" id="fr-monto" inputmode="numeric" placeholder="$0" autocomplete="off"></div>
+    <div class="fld"><label for="fr-razon">¿Por qué lo sacas?</label><input class="inp" id="fr-razon" placeholder="Ej: arreglo del celular, cita médica" autocomplete="off"></div>
+    <p class="err" id="fr-err" role="alert"></p>
+    <div class="actions"><button class="btn" type="button" id="fr-save">Retirar</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
+  </div>
+</div>
+
+<!-- hoja: topes del presupuesto -->
+<div class="sheet hide" id="sh-topes" role="dialog" aria-modal="true" aria-labelledby="tp-title">
+  <div class="card sheet-in wide">
+    <div class="sh-head"><h2 id="tp-title">Topes por categoría</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <p class="hint">Cuánto quieres gastar al mes en cada categoría, en vacaciones y estudiando. Deja vacío lo que no quieras limitar. “Básico” marca los gastos que no puedes dejar de pagar.</p>
+    <div class="badges" style="margin-top:10px"><button class="badge" type="button" id="cp-v-s">Copiar Vacaciones → Estudiando</button><button class="badge" type="button" id="cp-s-v">Copiar Estudiando → Vacaciones</button><button class="badge" type="button" id="cat-add">+ Categoría</button></div>
+    <div id="cat-ed" style="margin-top:8px"></div>
+    <div class="actions"><button class="btn" type="button" data-close>Listo</button></div>
+  </div>
+</div>
+
+<!-- hoja: pendiente -->
+<div class="sheet hide" id="sh-pend" role="dialog" aria-modal="true" aria-labelledby="pd-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="pd-title">Pendiente</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="fld"><label for="pd-tit">¿Qué es?</label><input class="inp" id="pd-tit" placeholder="Ej: Pagar matrícula" autocomplete="off"></div>
+    <div class="fld"><label for="pd-desc">Descripción corta (opcional)</label><input class="inp" id="pd-desc" placeholder="Ej: antes del viernes en el banco" autocomplete="off"></div>
+    <p class="err" id="pd-err" role="alert"></p>
+    <div class="actions"><button class="btn" type="button" id="pd-save">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn danger hide" type="button" id="pd-del">Borrar</button></div>
+  </div>
+</div>
+
+<!-- hoja: deuda -->
+<div class="sheet hide" id="sh-deuda" role="dialog" aria-modal="true" aria-labelledby="du-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="du-title">Nueva deuda</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="fld"><label for="du-monto">Valor</label><input class="inp amount money" id="du-monto" inputmode="numeric" placeholder="$0" autocomplete="off"></div>
+    <div class="fld"><label for="du-quien">¿A quién le debes?</label><input class="inp" id="du-quien" list="du-dl" placeholder="Ej: Juan, mi mamá, la tienda" autocomplete="off" maxlength="40"><datalist id="du-dl"></datalist></div>
+    <div class="fld"><label for="du-ref">Referencia</label><input class="inp" id="du-ref" placeholder="Ej: almuerzo, cuota del celular, préstamo" autocomplete="off" maxlength="60"></div>
+    <div class="fld"><label for="du-fecha">¿Cuándo se paga?</label><input class="inp" type="date" id="du-fecha"></div>
+    <p class="err" id="du-err" role="alert"></p>
+    <div class="actions"><button class="btn" type="button" id="du-save">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn danger hide" type="button" id="du-del">Borrar</button></div>
+  </div>
+</div>
+
+<!-- hoja: caja (retirar / consignar / ajustar) -->
+<div class="sheet hide" id="sh-caja" role="dialog" aria-modal="true" aria-labelledby="cj-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="cj-title">Retirar</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <p class="hint" id="cj-h"></p>
+    <div class="fld"><label for="cj-monto" id="cj-lab">¿Cuánto?</label><input class="inp amount money" id="cj-monto" inputmode="numeric" placeholder="$0" autocomplete="off"></div>
+    <div class="fld" id="cj-fecha-f"><label for="cj-fecha">Fecha</label><input class="inp" type="date" id="cj-fecha"></div>
+    <div class="fld"><label for="cj-nota">Nota (opcional)</label><input class="inp" id="cj-nota" placeholder="Ej: cajero de la U" autocomplete="off"></div>
+    <p class="err" id="cj-err" role="alert"></p>
+    <div class="actions"><button class="btn" type="button" id="cj-save">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn danger hide" type="button" id="cj-del">Borrar</button></div>
+  </div>
+</div>
+
+<!-- hoja: épocas -->
+<div class="sheet hide" id="sh-epocas" role="dialog" aria-modal="true" aria-labelledby="ep-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="ep-title">Fechas de cada época</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <p class="hint">Cada vez que cambias entre Vacaciones y Estudiando queda anotado desde ese día. Aquí puedes agregar épocas pasadas o corregir fechas.</p>
+    <div id="ep-list" style="margin-top:8px"></div>
+    <h3 style="font-size:15px;margin-top:16px">Agregar un cambio de época</h3>
+    <div class="g2">
+      <div class="fld"><label for="ep-fecha">Desde</label><input class="inp" type="date" id="ep-fecha"></div>
+      <div class="fld"><span class="lb">Época</span><div class="seg" id="ep-modo" style="margin-top:0"><button type="button" data-v="vacaciones" aria-pressed="true"><span class="ic-i sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg></span>Vacaciones</button><button type="button" data-v="semestre" aria-pressed="false"><span class="ic-i book" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></span>Estudiando</button></div></div>
+    </div>
+    <p class="err" id="ep-err" role="alert"></p>
+    <div class="actions"><button class="btn" type="button" id="ep-add">Agregar</button><button class="btn ghost" type="button" data-close>Listo</button></div>
+  </div>
+</div>
+
+<!-- hoja: elegir qué registrar -->
+<div class="sheet hide" id="sh-nuevo" role="dialog" aria-modal="true" aria-labelledby="n-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="n-title">¿Qué quieres registrar?</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="pick">
+      <button type="button" data-new="gasto" style="background:var(--durazno)"><b>Gasto</b><span>Algo que pagaste</span></button>
+      <button type="button" data-new="ingreso" style="background:var(--menta)"><b>Ingreso</b><span>Plata que te entró</span></button>
+      <button type="button" data-new="compra" style="background:var(--lavanda)"><b>Idea de compra</b><span>Algo que quieres comprar a futuro</span></button>
+      <button type="button" data-new="cobro" style="background:var(--cielo)"><b>Por cobrar</b><span>Plata que te deben</span></button>
+      <button type="button" data-new="ahorro" style="background:var(--arena)"><b>Ahorro</b><span>Al fondo o para algo específico</span></button>
+      <button type="button" data-new="pendiente" style="background:var(--soft)"><b>Pendiente</b><span>Algo que no se te puede olvidar</span></button>
+      <button type="button" data-new="fijo" style="background:var(--rosa)"><b>Pago mensual</b><span>Suscripción, crédito, servicio</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- hoja: gasto -->
+<div class="sheet hide" id="sh-gasto" role="dialog" aria-modal="true" aria-labelledby="g-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="g-title">Gasto</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="fld"><label for="g-monto">¿Cuánto?</label><input class="inp amount money" id="g-monto" inputmode="numeric" placeholder="$0" autocomplete="off"></div>
+    <div class="fld"><span class="lb">¿Con qué plata?</span><div class="seg" id="g-plata" style="margin-top:0"><button type="button" data-v="semanal" aria-pressed="true">Plata semanal</button><button type="button" data-v="otra" aria-pressed="false">Plata propia</button></div></div>
+    <div class="fld"><span class="lb">¿En qué?</span><div class="chips" id="g-cats"></div>
+      <div class="fnew hide" id="g-cnew">
+        <div class="fnew-r"><input class="inp" id="g-cn" placeholder="Nombre de la nueva categoría. Ej: Mascota" autocomplete="off" maxlength="30"><button class="btn" type="button" id="g-cn-add">Agregar</button></div>
+        <p class="err" id="g-cn-err" role="alert"></p>
+        <div id="g-cn-list"></div>
+      </div></div>
+    <div class="fld"><label for="g-conc">Concepto (opcional)</label><input class="inp" id="g-conc" list="g-dl" placeholder="Ej: almuerzo, pasaje, tinto" autocomplete="off"><datalist id="g-dl"></datalist></div>
+    <div class="fld"><span class="lb">¿Cuándo fue?</span><div class="seg" id="g-cuando" style="margin-top:0"><button type="button" data-v="hoy" aria-pressed="true">Hoy</button><button type="button" data-v="ayer" aria-pressed="false">Ayer</button><button type="button" data-v="otro" aria-pressed="false">Otro día</button></div>
+      <input class="inp hide" type="date" id="g-fecha" aria-label="Fecha" style="margin-top:8px"></div>
+    <div class="fld"><span class="lb">¿Cómo pagaste?</span><div class="seg" id="g-met" style="margin-top:0"><button type="button" data-v="Efectivo" aria-pressed="true">Efectivo</button><button type="button" data-v="Transferencia" aria-pressed="false">Transferencia</button><button type="button" data-v="Tarjeta" aria-pressed="false">Tarjeta</button></div></div>
+    <p class="hint hide" id="g-info"></p>
+    <p class="err" id="g-err" role="alert"></p>
+    <div class="sticky-save"><button class="btn" type="button" id="g-save">Guardar gasto</button></div>
+    <div class="actions" style="margin-top:6px"><button class="btn danger hide" type="button" id="g-del">Borrar gasto</button></div>
+  </div>
+</div>
+
+<!-- hoja: ingreso -->
+<div class="sheet hide" id="sh-ingreso" role="dialog" aria-modal="true" aria-labelledby="i-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="i-title">Ingreso</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div id="i-form">
+      <div class="fld"><label for="i-monto">¿Cuánto te entró?</label><input class="inp amount money" id="i-monto" inputmode="numeric" placeholder="$0" autocomplete="off"></div>
+      <div class="fld"><span class="lb">¿De dónde?</span><div class="chips" id="i-fuente"></div>
+        <div class="fnew hide" id="i-fnew">
+          <div class="fnew-r"><input class="inp" id="i-fn" placeholder="Nombre de la nueva fuente. Ej: Monitoría" autocomplete="off" maxlength="30"><button class="btn" type="button" id="i-fn-add">Agregar</button></div>
+          <p class="err" id="i-fn-err" role="alert"></p>
+          <div id="i-fn-list"></div>
+        </div></div>
+      <div class="fld" id="i-aho-f"><span class="lb">¿Ahorro de esta plata?</span><div class="seg" id="i-aho" style="margin-top:0"><button type="button" data-v="si" aria-pressed="true">Sí, cuenta para el fondo</button><button type="button" data-v="no" aria-pressed="false">No</button></div></div>
+      <div class="fld"><span class="lb">¿Cómo te llegó?</span><div class="seg" id="i-medio" style="margin-top:0"><button type="button" data-v="Transferencia" aria-pressed="true">Transferencia</button><button type="button" data-v="Efectivo" aria-pressed="false">Efectivo</button></div></div>
+      <div class="fld"><span class="lb">¿Cuándo fue?</span><div class="seg" id="i-cuando" style="margin-top:0"><button type="button" data-v="hoy" aria-pressed="true">Hoy</button><button type="button" data-v="ayer" aria-pressed="false">Ayer</button><button type="button" data-v="otro" aria-pressed="false">Otro día</button></div>
+      <input class="inp hide" type="date" id="i-fecha" aria-label="Fecha" style="margin-top:8px"></div>
+      <details class="opts" id="i-opts"><summary><span id="i-opts-s"></span></summary>
+        <div class="fld"><span class="lb">Bolsillo</span><div class="chips" id="i-bol"></div></div>
+        <div class="fld"><label for="i-conc">Nota</label><input class="inp" id="i-conc" autocomplete="off"></div>
+      </details>
+      <p class="err" id="i-err" role="alert"></p>
+      <div class="sticky-save"><button class="btn" type="button" id="i-save">Guardar ingreso</button></div>
+      <div class="actions" style="margin-top:6px"><button class="btn danger hide" type="button" id="i-del">Borrar ingreso</button></div>
+    </div>
+    <div id="i-sug" class="hide">
+      <div class="preview">
+        <div>Guardado. Según tu regla del <b id="i-sug-pct"></b>, pasa a Ahorro:</div>
+        <div class="big" id="i-sug-v"></div>
+        <div id="i-sug-h"></div>
+      </div>
+      <div class="g2">
+        <div class="fld"><label for="i-sug-m">Monto</label><input class="inp money" id="i-sug-m" inputmode="numeric"></div>
+        <div class="fld"><label for="i-sug-cat">¿Para qué?</label><select class="inp" id="i-sug-cat"></select></div>
+      </div>
+      <div class="fld"><label for="i-sug-meta">¿Para una meta? (opcional)</label><select class="inp" id="i-sug-meta"></select></div>
+      <div class="actions"><button class="btn ok" type="button" id="i-sug-ok">Ya lo pasé a Ahorro</button><button class="btn ghost" type="button" data-close>Ahora no</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- hoja: ahorro / retiro -->
+<div class="sheet hide" id="sh-ahorro" role="dialog" aria-modal="true" aria-labelledby="a-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="a-title">Ahorro</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="seg" id="a-tipo"><button type="button" data-v="ahorro" aria-pressed="true">Pasé a Ahorro</button><button type="button" data-v="retiro" aria-pressed="false">Saqué de Ahorro</button></div>
+    <div class="fld"><label for="a-monto">¿Cuánto?</label><input class="inp amount money" id="a-monto" inputmode="numeric" placeholder="$0" autocomplete="off"></div>
+    <div class="fld"><span class="lb">¿Para qué es?</span><div class="chips" id="a-cat"></div>
+      <div class="newcat hide" id="a-newcat"><input class="inp sm" id="a-newcat-n" placeholder="Ej: Viaje a Cartagena, Moto" autocomplete="off"><button class="btn small" type="button" id="a-newcat-ok">Agregar</button></div></div>
+    <div class="fld hide" id="a-quien-w"><span class="lb">¿Quién aporta?</span><div class="chips" id="a-quien"></div></div>
+    <div class="fld"><span class="lb" id="a-met-l">¿De dónde sale?</span><div class="seg" id="a-met" style="margin-top:0"><button type="button" data-v="Efectivo" aria-pressed="false">Efectivo</button><button type="button" data-v="Transferencia" aria-pressed="true">Transferencia</button></div></div>
+    <details class="opts" id="a-opts"><summary><span id="a-opts-s">Bolsillo y fecha</span></summary>
+      <div class="fld"><span class="lb" id="a-bol-l">Desde el bolsillo</span><div class="chips" id="a-bol"></div></div>
+      <div class="fld"><label for="a-fecha">Fecha</label><input class="inp" type="date" id="a-fecha"></div>
+      <div class="fld"><label for="a-conc">Nota</label><input class="inp" id="a-conc" autocomplete="off"></div>
+    </details>
+    <p class="err" id="a-err" role="alert"></p>
+    <div class="actions"><button class="btn" type="button" id="a-save">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn danger hide" type="button" id="a-del">Borrar</button></div>
+  </div>
+</div>
+
+<!-- hoja: compra deseada -->
+<div class="sheet hide" id="sh-compra" role="dialog" aria-modal="true" aria-labelledby="w-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="w-title">Compra</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="fld"><label for="w-nom">¿Qué quieres comprar?</label><input class="inp" id="w-nom" placeholder="Ej: celular, chaqueta, gorra" autocomplete="off"></div>
+    <div class="fld"><span class="lb">Foto (opcional)</span>
+      <div class="img-pick"><div class="img-prev" id="w-img-prev"></div>
+        <div class="img-acts"><label class="btn small ghost img-up">Subir o tomar foto<input type="file" accept="image/*" id="w-img-file"></label><button class="btn small danger hide" type="button" id="w-img-del">Quitar foto</button></div></div>
+      <p class="hint" id="w-img-h">Desde tu galería o con la cámara. Se guarda reducida para que cargue rápido.</p></div>
+    <div class="fld"><label for="w-precio">Precio aproximado</label><input class="inp money" id="w-precio" inputmode="numeric" placeholder="$0"></div>
+    <div class="fld"><label for="w-link">Tienda o link</label><input class="inp" id="w-link" autocomplete="off" placeholder="Ej: Falabella, Mercado Libre o pega el link"></div>
+    <div class="fld"><span class="lb">Sección</span><div class="chips" id="w-sec"></div></div>
+    <div class="fld hide" id="w-para-f"><label for="w-para">¿Para quién es?</label><input class="inp" id="w-para" list="w-para-dl" placeholder="Ej: mamá, Juan, mi prima" autocomplete="off"><datalist id="w-para-dl"></datalist></div>
+    <div class="fld"><span class="lb">Prioridad</span><div class="seg" id="w-pri" style="margin-top:0"><button type="button" data-v="Necesito" aria-pressed="false">Necesito</button><button type="button" data-v="Quiero" aria-pressed="true">Quiero</button></div>
+      <p class="hint" id="w-pri-h"></p></div>
+    <div class="fld"><span class="lb">¿Qué tan urgente es?</span><div class="seg" id="w-plazo" style="margin-top:0"><button type="button" data-v="corto" aria-pressed="false">Corto plazo</button><button type="button" data-v="mediano" aria-pressed="true">Mediano plazo</button><button type="button" data-v="largo" aria-pressed="false">Largo plazo</button></div></div>
+    <details class="opts" id="w-more"><summary><span>Fecha deseada y nota</span></summary>
+      <div class="fld"><label for="w-fecha">Fecha deseada</label><input class="inp" type="date" id="w-fecha"></div>
+      <div class="fld"><label for="w-nota">Nota</label><input class="inp" id="w-nota" autocomplete="off"></div>
+    </details>
+    <p class="err" id="w-err" role="alert"></p>
+    <div class="actions"><button class="btn" type="button" id="w-save">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn danger hide" type="button" id="w-del">Borrar</button></div>
+  </div>
+</div>
+
+<!-- hoja: lo compré -->
+<div class="sheet hide" id="sh-compre" role="dialog" aria-modal="true" aria-labelledby="c-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="c-title">Lo compré</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <p class="hint" id="c-h"></p>
+    <div class="fld"><label for="c-precio">¿Cuánto te costó?</label><input class="inp amount money" id="c-precio" inputmode="numeric"></div>
+    <label class="chk-line hide" id="c-ah-w"><input type="checkbox" id="c-ah"> <span id="c-ah-t"></span></label>
+    <details class="opts" id="c-opts"><summary><span id="c-opts-s"></span></summary>
+      <div class="fld"><span class="lb">Bolsillo</span><div class="chips" id="c-bol"></div></div>
+      <div class="fld"><span class="lb">Método</span><div class="chips" id="c-met"></div></div>
+      <div class="fld"><label for="c-fecha">Fecha</label><input class="inp" type="date" id="c-fecha"></div>
+    </details>
+    <div class="preview info" id="c-prev"></div>
+    <p class="err" id="c-err" role="alert"></p>
+    <div class="actions"><button class="btn" type="button" id="c-save">Registrar compra</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
+  </div>
+</div>
+
+<!-- hoja: meta -->
+<div class="sheet hide" id="sh-meta" role="dialog" aria-modal="true" aria-labelledby="mt-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="mt-title">Meta de ahorro</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div id="mt-normal">
+      <div class="fld"><label for="mt-nom">Nombre</label><input class="inp" id="mt-nom" autocomplete="off"></div>
+      <div class="fld"><label for="mt-obj">¿Cuánto necesitas?</label><input class="inp money" id="mt-obj" inputmode="numeric" placeholder="$0"></div>
+    </div>
+    <div id="mt-fondo" class="hide">
+      <div class="fld"><span class="lb">Meses de gastos básicos</span><div class="seg" id="mt-meses" style="margin-top:0"><button type="button" data-v="1" aria-pressed="false">1 mes</button><button type="button" data-v="2" aria-pressed="false">2 meses</button><button type="button" data-v="3" aria-pressed="true">3 meses</button></div>
+      <p class="hint" id="mt-fondo-h"></p></div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label for="mt-fecha">¿Para cuándo?</label><input class="inp" type="date" id="mt-fecha"></div>
+      <div class="fld"><label for="mt-ini">Ya tenías ahorrado</label><input class="inp money" id="mt-ini" inputmode="numeric" placeholder="$0"></div>
+    </div>
+    <h3 style="font-size:15px;margin-top:18px">Ahorro programado</h3>
+    <div class="seg" id="mt-freq"><button type="button" data-v="" aria-pressed="false">No</button><button type="button" data-v="semanal" aria-pressed="false">Semanal</button><button type="button" data-v="quincenal" aria-pressed="false">Quincenal</button><button type="button" data-v="mensual" aria-pressed="true">Mensual</button></div>
+    <div class="g2" id="mt-prog-w">
+      <div class="fld"><label for="mt-monto">Monto cada vez</label><input class="inp money" id="mt-monto" inputmode="numeric" placeholder="$0"></div>
+      <div class="fld"><label for="mt-dia" id="mt-dia-l">Día</label><select class="inp" id="mt-dia"></select></div>
+    </div>
+    <div class="preview info" id="mt-calc"></div>
+    <p class="err" id="mt-err" role="alert"></p>
+    <div class="actions"><button class="btn" type="button" id="mt-save">Guardar meta</button><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn danger hide" type="button" id="mt-close">Cerrar meta</button><button class="btn danger hide" type="button" id="mt-del">Borrar meta</button></div>
+  </div>
+</div>
+
+<!-- hoja: pago mensual -->
+<div class="sheet hide" id="sh-fijo" role="dialog" aria-modal="true" aria-labelledby="fj-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="fj-title">Pago mensual</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="fld"><span class="lb">Tipo</span><div class="chips" id="fj-tipo"></div>
+      <div class="fnew hide" id="fj-tnew">
+        <div class="fnew-r"><input class="inp" id="fj-tn" placeholder="Nombre del nuevo tipo. Ej: Gimnasio, Arriendo" autocomplete="off" maxlength="30"><button class="btn" type="button" id="fj-tn-add">Agregar</button></div>
+        <p class="err" id="fj-tn-err" role="alert"></p>
+        <div id="fj-tn-list"></div>
+      </div></div>
+    <div class="fld"><label for="fj-nom">Nombre</label><input class="inp" id="fj-nom" placeholder="Ej: Spotify, crédito del computador, plan de celular" autocomplete="off"></div>
+    <div class="g2">
+      <div class="fld"><label for="fj-monto">Valor mensual</label><input class="inp money" id="fj-monto" inputmode="numeric" placeholder="$0"></div>
+      <div class="fld"><label for="fj-dia">Día que se paga</label><select class="inp" id="fj-dia"></select></div>
+    </div>
+    <div class="fld"><span class="lb">¿Es a cuotas?</span><div class="seg" id="fj-acuotas" style="margin-top:0"><button type="button" data-v="no" aria-pressed="true">No, sin fin</button><button type="button" data-v="si" aria-pressed="false">Sí, a cuotas</button></div></div>
+    <div class="g2" id="fj-cuotas-w">
+      <div class="fld"><label for="fj-cuotas">Total de cuotas</label><input class="inp" id="fj-cuotas" inputmode="numeric" placeholder="Ej: 12"></div>
+      <div class="fld"><label for="fj-prev">Cuotas ya pagadas</label><input class="inp" id="fj-prev" inputmode="numeric" placeholder="0"></div>
+    </div>
+    <p class="err" id="fj-err" role="alert"></p>
+    <div class="actions"><button class="btn" type="button" id="fj-save">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn danger hide" type="button" id="fj-del">Borrar</button></div>
+  </div>
+</div>
+
+<!-- hoja: cuenta por cobrar -->
+<div class="sheet hide" id="sh-cobro" role="dialog" aria-modal="true" aria-labelledby="cb-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="cb-title">Por cobrar</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="fld"><label for="cb-per">¿Quién te debe?</label><input class="inp" id="cb-per" list="cb-dl" autocomplete="off"><datalist id="cb-dl"></datalist></div>
+    <div class="fld"><label for="cb-monto">¿Cuánto?</label><input class="inp money" id="cb-monto" inputmode="numeric" placeholder="$0"></div>
+    <div class="fld"><label for="cb-conc">¿Por qué?</label><input class="inp" id="cb-conc" placeholder="Ej: le presté, micheladas fiadas" autocomplete="off"></div>
+    <div class="fld"><label for="cb-fecha">¿Cuándo te va a pagar? (opcional)</label><input class="inp" type="date" id="cb-fecha"></div>
+    <div id="cb-pagos-w" class="fld hide"><span class="lb">Pagos recibidos</span><div id="cb-pagos"></div></div>
+    <p class="err" id="cb-err" role="alert"></p>
+    <div class="actions"><button class="btn" type="button" id="cb-save">Guardar</button><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn danger hide" type="button" id="cb-del">Borrar</button></div>
+  </div>
+</div>
+
+<!-- hoja: me pagó -->
+<div class="sheet hide" id="sh-mepago" role="dialog" aria-modal="true" aria-labelledby="mp-title">
+  <div class="card sheet-in">
+    <div class="sh-head"><h2 id="mp-title">Me pagó</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <p class="hint" id="mp-h"></p>
+    <div class="fld"><label for="mp-monto">¿Cuánto te pagó?</label><input class="inp amount money" id="mp-monto" inputmode="numeric"></div>
+    <div class="fld"><span class="lb">¿A qué bolsillo?</span><div class="chips" id="mp-bol"></div></div>
+    <label class="chk-line"><input type="checkbox" id="mp-ing" checked> Sumarlo a mis ingresos</label>
+    <p class="err" id="mp-err" role="alert"></p>
+    <div class="actions"><button class="btn ok" type="button" id="mp-save">Guardar pago</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
+  </div>
+</div>
+
+<!-- confirmación -->
+<div class="sheet hide" id="sh-ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-t" style="z-index:70">
+  <div class="card sheet-in" style="max-width:420px">
+    <p id="ask-t" style="margin:0;font-weight:600;font-size:15.5px;line-height:1.45"></p>
+    <div class="actions"><button class="btn" type="button" id="ask-ok">Sí, seguir</button><button class="btn ghost" type="button" id="ask-no">Cancelar</button><button class="btn ghost hide" type="button" id="ask-x">Cancelar</button></div>
+  </div>
+</div>
+
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="lib/firebase-app-compat.js"></script>
+<script src="lib/firebase-auth-compat.js"></script>
+<script src="lib/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
