@@ -1267,13 +1267,28 @@ function render() {
   $("fab").classList.toggle("hide", !FAB[view]); if (FAB[view]) { $("fab").setAttribute("aria-label", FAB[view][0]); $("fab").title = FAB[view][0]; } $("sec-open").classList.toggle("hide", view !== "compras"); $("ah-open").classList.toggle("hide", view !== "ahorro"); chipNube(); contar();
 }
 
+const TABS = [...document.querySelectorAll("#tabs [data-view]")];
 function showView(v) {
   animar();
   view = v; document.body.dataset.view = v;
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "view-" + v));
   document.querySelectorAll("nav [data-view]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
+  $("tabs").style.setProperty("--i", TABS.findIndex(b => b.dataset.view === v));
   window.scrollTo(0, 0); render();
 }
+// barra de vidrio: tambien se puede deslizar el dedo sobre ella y soltar en la pestaña
+{ const nav = $("tabs"); let d = null, movio = false;
+  const pos = x => { const r = nav.getBoundingClientRect(), p = 5, w = (r.width - p * 2) / TABS.length; return Math.max(0, Math.min(TABS.length - 1, (x - r.left - p) / w - .5)); };
+  const fin = () => { d = null; nav.classList.remove("desliza"); };
+  const volver = () => nav.style.setProperty("--i", TABS.findIndex(b => b.dataset.view === view));
+  nav.addEventListener("pointerdown", e => { if (e.isPrimary === false || e.button) return; d = {x:e.clientX, id:e.pointerId}; movio = false; });
+  nav.addEventListener("pointermove", e => { if (!d || e.pointerId !== d.id) return;
+    if (!movio) { if (Math.abs(e.clientX - d.x) < 10) return; movio = true; nav.setPointerCapture(d.id); nav.classList.add("desliza"); }
+    nav.style.setProperty("--i", pos(e.clientX)); });
+  nav.addEventListener("pointerup", e => { if (!d || e.pointerId !== d.id) return; const m = movio; fin(); if (!m) return;
+    const v = TABS[Math.round(pos(e.clientX))].dataset.view; if (v === view) volver(); else showView(v); });
+  nav.addEventListener("pointercancel", () => { if (d) { fin(); volver(); } });
+  nav.addEventListener("click", e => { if (movio) { movio = false; e.stopPropagation(); e.preventDefault(); } }, true); }
 // al volver a la app después de un rato también se anima
 let ocultoEn = 0;
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { ocultoEn = Date.now(); return; }
