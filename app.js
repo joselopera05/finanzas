@@ -996,9 +996,9 @@ function compRow(a) {
 function renderAhorro() {
   const cm = curM(), t = tot(movsMes(cm)), pc = ahorroPorCat(), fs = fondoSaldo();
   const conFin = Object.values(pc).reduce((a, v) => a + v, 0);
-  $("ah-kpis").innerHTML = kpi("En el fondo", money(fs), `${fondoPct()}% de cada ingreso`, "menta") +
-    kpi("Para cosas específicas", money(conFin), "Tu parte en ¿Para qué ahorras?", "lavanda") +
-    kpi("Ahorraste este mes", money(t.ahoN), t.ingA ? `${pctN(t.ahoN, t.ingA)}% de la plata que se ahorra` : "Ahorros menos retiros", "cielo");
+  $("ah-kpis").innerHTML = kpi("En el fondo", money(fs), "", "menta") +
+    kpi("Para cosas específicas", money(conFin), "", "lavanda") +
+    kpi("Ahorraste este mes", money(t.ahoN), "", "cielo");
   // fondo
   $("fd-saldo").textContent = money(fs);
   const rf = rachaFondo(); $("fd-racha").innerHTML = rf.total ? `${ico("flame")}${rf.n} ${pl(rf.n,"semana seguida","semanas seguidas")}` : "Empieza esta semana";
