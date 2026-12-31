@@ -12,8 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script src="tema.js?v=25"></script>
-<link rel="stylesheet" href="styles.css?v=25">
+<script src="tema.js?v=26"></script>
+<link rel="stylesheet" href="styles.css?v=26">
 </head>
 <body data-view="hoy">
 <main id="login" class="card"><h1>Finanzas</h1>
@@ -120,8 +120,9 @@
         <div class="fin-l"><span><i></i><span class="l1"></span></span><span><i class="p"></i><span class="l2"></span></span></div>
       </div>
       <div class="card s12 hero">
-        <div class="h-row"><h2>Gastos del mes</h2><span id="g-filter"></span></div>
+        <div class="h-row gm-t"><h2>Gastos del mes</h2><select class="inp sm" id="g-mes2" aria-label="Mes de los gastos"></select></div>
         <div class="gm-h" id="g-tot-h"></div>
+        <div class="gm-f" id="g-filter"></div>
         <div class="seg gm-v" id="g-ver" role="group" aria-label="Ver"><button type="button" data-ver="cat" aria-pressed="true">Categorías</button><button type="button" data-ver="mov" aria-pressed="false">Movimientos</button></div>
         <div id="g-v-cat"><div class="gm-g" id="g-cats-list"></div></div>
         <div id="g-v-mov" class="hide">
@@ -152,8 +153,9 @@
         <div class="fin-l"><span><i></i><span class="l1"></span></span><span><i class="p"></i><span class="l2"></span></span></div>
       </div>
       <div class="card s8 hero tall2">
-        <div class="h-row"><h2>Ingresos del mes</h2><span id="i-filter"></span></div>
+        <div class="h-row gm-t"><h2>Ingresos del mes</h2><select class="inp sm" id="i-mes2" aria-label="Mes de los ingresos"></select></div>
         <div class="gm-h" id="i-tot-h"></div>
+        <div class="gm-f" id="i-filter"></div>
         <div class="seg gm-v" id="i-ver" role="group" aria-label="Ver"><button type="button" data-ver="cat" aria-pressed="true">Fuentes</button><button type="button" data-ver="mov" aria-pressed="false">Movimientos</button></div>
         <div id="i-v-cat"><div class="gm-g" id="i-fuentes"></div></div>
         <div id="i-v-mov" class="hide"><div id="i-list" style="margin-top:6px"></div></div>
@@ -637,8 +639,8 @@
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-auth-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
-<script src="config.js?v=25"></script>
-<script src="app.js?v=25"></script>
+<script src="config.js?v=26"></script>
+<script src="app.js?v=26"></script>
 
 </body>
 </html>

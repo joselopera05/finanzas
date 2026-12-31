@@ -834,6 +834,7 @@ function pintaVer(k) { const v = verGI[k]; $(k + "-ver").querySelectorAll("butto
 function renderGastos() {
   renderDeudas();
   if (!editing($("g-mes"))) fillSelect($("g-mes"), mesOpts(), true);
+  if (!editing($("g-mes2"))) { fillSelect($("g-mes2"), mesOpts(), true); $("g-mes2").value = $("g-mes").value; }
   finPinta("gasto");
   const m = $("g-mes").value || curM(), t = tot(movsMes(m)), pt = presTotal(m);
   const rp = realPres(m, t);
@@ -904,6 +905,7 @@ function renderPres() {
 // ---------- INGRESOS ----------
 function renderIngresos() {
   if (!editing($("i-mes"))) fillSelect($("i-mes"), mesOpts(), true);
+  if (!editing($("i-mes2"))) { fillSelect($("i-mes2"), mesOpts(), true); $("i-mes2").value = $("i-mes").value; }
   finPinta("ingreso");
   const m = $("i-mes").value || curM(), t = tot(movsMes(m));
   $("i-tot-h").innerHTML = t.ing ? `Ahorraste ${money(t.ahoN)} (${pctN(t.ahoN, t.ing)}%)` : "";
@@ -2071,6 +2073,7 @@ $("pn-csv").addEventListener("click", async () => {
   const data = csv();
   if (await bajar(`finanzas-${today()}.csv`, data, "text/csv")) toast("CSV listo.");
 });
+["g","i"].forEach(k => $(k + "-mes2").addEventListener("change", e => { $(k + "-mes").value = e.target.value; e.target.blur(); render(); })); // el mismo mes que la grafica
 ["g-mes","i-mes","pn-mes"].forEach(id => $(id).addEventListener("change", () => { $(id).blur(); render(); }));
 $("g-q").addEventListener("input", renderGastos);
 $("cp-f").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; cpF = b.dataset.f; renderCompras(); });
