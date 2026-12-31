@@ -1268,3 +1268,11 @@ html[data-theme="dark"] :is(.pill.bad,.av.bad strong,.caja-warn){color:#FF7D80!i
 @media (max-width:559px){.fin .seg.fin-r{width:100%}}
 @media (min-width:560px){.fin-g{min-height:244px}}
 @media (prefers-reduced-motion:reduce){.fin-g .fp{display:none}}
+/* Gastos e Ingresos: mes, periodo y + en la grafica; un solo cuadro con categorias o movimientos */
+.fin-a{display:flex;align-items:center;gap:10px}.fin-a select{width:180px}
+.gm-h{font-size:13px;line-height:18px;color:var(--muted);margin-top:4px}.gm-h:empty{display:none}
+.gm-v{margin-top:12px!important}
+.gm-g{margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr);column-gap:36px}
+@media (min-width:860px){.gm-g{grid-template-columns:repeat(2,minmax(0,1fr))}.gm-g .empty{grid-column:1/-1}.gm-v{max-width:320px}}
+@media (max-width:859px){.fin-a{display:contents}.fin-a select{order:0;flex:1;width:auto;min-width:0}.fin-a .btn.ico{order:1}.fin-i{order:2;width:100%}.fin .seg.fin-r{order:3;width:100%}.fin-h{align-items:center}}
+#g-v-mov .inp{margin-top:12px}

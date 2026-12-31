@@ -12,8 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script src="tema.js?v=23"></script>
-<link rel="stylesheet" href="styles.css?v=23">
+<script src="tema.js?v=24"></script>
+<link rel="stylesheet" href="styles.css?v=24">
 </head>
 <body data-view="hoy">
 <main id="login" class="card"><h1>Finanzas</h1>
@@ -115,20 +115,18 @@
     <div class="bento">
       <div class="card s12 fin gas" id="g-fin">
         <div class="fin-h"><div class="fin-i"><div class="fin-t"></div><div class="fin-v"></div><div class="fin-d"><span class="fin-c dl"></span><span class="fin-s"></span></div></div>
-          <div class="seg fin-r" role="group" aria-label="Período"><button type="button" data-r="sem" aria-pressed="false">7 días</button><button type="button" data-r="mes" aria-pressed="true">Mes</button><button type="button" data-r="ano" aria-pressed="false">Año</button></div></div>
+          <div class="fin-a"><select class="inp sm" id="g-mes" aria-label="Mes"></select><div class="seg fin-r" role="group" aria-label="Período"><button type="button" data-r="sem" aria-pressed="false">7 días</button><button type="button" data-r="mes" aria-pressed="true">Mes</button><button type="button" data-r="ano" aria-pressed="false">Año</button></div><button class="ico btn small" type="button" data-new="gasto" aria-label="Registrar gasto" title="Registrar gasto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
         <div class="fin-g"><svg role="img" tabindex="0"></svg></div>
         <div class="fin-l"><span><i></i><span class="l1"></span></span><span><i class="p"></i><span class="l2"></span></span></div>
       </div>
-      <div class="card s4 tot-card">
-        <div class="h-row"><select class="inp sm" id="g-mes" aria-label="Mes"></select><button class="ico btn small" type="button" data-new="gasto" aria-label="Registrar gasto" title="Registrar gasto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-        <div class="big-tot sm"><div><div class="l">Te salió</div><div class="v" id="g-tot"></div></div></div>
-        <div class="l muted" id="g-tot-h" style="font-size:13px;font-weight:500"></div>
-        <div id="g-cats-list" style="margin-top:4px"></div>
-      </div>
       <div class="card s8 hero tall2">
-        <div class="h-row"><h2 id="g-list-t">Gastos del mes</h2><span id="g-filter"></span></div>
-        <input class="inp sm" id="g-q" type="search" placeholder="Buscar: tinto, pasaje, almuerzo…" aria-label="Buscar gasto" style="margin-top:12px">
-        <div id="g-list" style="margin-top:6px"></div>
+        <div class="h-row"><h2>Gastos del mes</h2><span id="g-filter"></span></div>
+        <div class="gm-h" id="g-tot-h"></div>
+        <div class="seg gm-v" id="g-ver" role="group" aria-label="Ver"><button type="button" data-ver="cat" aria-pressed="true">Categorías</button><button type="button" data-ver="mov" aria-pressed="false">Movimientos</button></div>
+        <div id="g-v-cat"><div class="gm-g" id="g-cats-list"></div></div>
+        <div id="g-v-mov" class="hide">
+        <input class="inp sm" id="g-q" type="search" placeholder="Buscar: tinto, pasaje, almuerzo…" aria-label="Buscar gasto">
+        <div id="g-list" style="margin-top:6px"></div></div>
       </div>
       <div class="card s4">
         <div class="h-row"><h2>Pagos mensuales</h2><button class="ico btn small" type="button" id="fijo-add" aria-label="Agregar pago mensual" title="Agregar pago mensual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
@@ -149,19 +147,16 @@
     <div class="bento">
       <div class="card s12 fin ing" id="i-fin">
         <div class="fin-h"><div class="fin-i"><div class="fin-t"></div><div class="fin-v"></div><div class="fin-d"><span class="fin-c dl"></span><span class="fin-s"></span></div></div>
-          <div class="seg fin-r" role="group" aria-label="Período"><button type="button" data-r="sem" aria-pressed="false">7 días</button><button type="button" data-r="mes" aria-pressed="true">Mes</button><button type="button" data-r="ano" aria-pressed="false">Año</button></div></div>
+          <div class="fin-a"><select class="inp sm" id="i-mes" aria-label="Mes"></select><div class="seg fin-r" role="group" aria-label="Período"><button type="button" data-r="sem" aria-pressed="false">7 días</button><button type="button" data-r="mes" aria-pressed="true">Mes</button><button type="button" data-r="ano" aria-pressed="false">Año</button></div><button class="ico btn small" type="button" data-new="ingreso" aria-label="Registrar ingreso" title="Registrar ingreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
         <div class="fin-g"><svg role="img" tabindex="0"></svg></div>
         <div class="fin-l"><span><i></i><span class="l1"></span></span><span><i class="p"></i><span class="l2"></span></span></div>
       </div>
-      <div class="card s4 tot-card">
-        <div class="h-row"><select class="inp sm" id="i-mes" aria-label="Mes"></select><button class="ico btn small" type="button" data-new="ingreso" aria-label="Registrar ingreso" title="Registrar ingreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-        <div class="big-tot sm"><div><div class="l">Te entró</div><div class="v" id="i-tot"></div></div></div>
-        <div class="l muted" id="i-tot-h" style="font-size:13px;font-weight:500"></div>
-        <div id="i-fuentes" style="margin-top:4px"></div>
-      </div>
       <div class="card s8 hero tall2">
-        <h2>Ingresos del mes</h2>
-        <div id="i-list" style="margin-top:6px"></div>
+        <div class="h-row"><h2>Ingresos del mes</h2><span id="i-filter"></span></div>
+        <div class="gm-h" id="i-tot-h"></div>
+        <div class="seg gm-v" id="i-ver" role="group" aria-label="Ver"><button type="button" data-ver="cat" aria-pressed="true">Fuentes</button><button type="button" data-ver="mov" aria-pressed="false">Movimientos</button></div>
+        <div id="i-v-cat"><div class="gm-g" id="i-fuentes"></div></div>
+        <div id="i-v-mov" class="hide"><div id="i-list" style="margin-top:6px"></div></div>
       </div>
       <div class="card s4">
         <div class="h-row"><h2>Por cobrar</h2><button class="ico btn small" type="button" data-new="cobro" aria-label="Agregar cuenta por cobrar" title="Agregar cuenta por cobrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
@@ -642,8 +637,8 @@
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-auth-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
-<script src="config.js?v=23"></script>
-<script src="app.js?v=23"></script>
+<script src="config.js?v=24"></script>
+<script src="app.js?v=24"></script>
 
 </body>
 </html>
