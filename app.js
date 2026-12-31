@@ -345,6 +345,19 @@ function avisosHoy() { const t0 = today(), cm = curM(), lim = addD(t0, 3), out =
 //</calculos>
 
 // ---------- utilidades de interfaz ----------
+// los números visibles suben desde 0 al abrir la app o una pestaña; el reloj es uno solo, así que si algo se vuelve a pintar a mitad de camino, sigue donde iba
+const CT = new Map(), CT_MS = 900, CT_RE = /^(\s*[−+-]?\s*\$?\s*)(\d{1,3}(?:\.\d{3})+|\d+)(\s*%?\s*)$/;
+let ctT0 = -1e9, ctAF = 0, animN = 0;
+function animar() { ctT0 = performance.now(); animN++; }
+function contar() { const v = document.querySelector(".view.on"); if (!v || performance.now() - ctT0 >= CT_MS || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const w = document.createTreeWalker(v, NodeFilter.SHOW_TEXT), l = []; let n;
+  while ((n = w.nextNode())) { if (CT.has(n)) continue; const m = CT_RE.exec(n.data); if (!m) continue; const e = n.parentElement;
+    if (!/[$%]/.test(n.data) && !e.closest(".val,.gc,.sumv")) continue; if (e.closest("svg,select,output,.mv,.day-h,.hide,.recharts-wrapper")) continue;
+    const q = +m[2].replace(/\./g, ""), b = q && e.getBoundingClientRect(); if (q && b.width && b.bottom > 0 && b.top < innerHeight) l.push([n, {a:m[1], q, z:m[3], fin:n.data}]); }
+  l.forEach(([n, o]) => CT.set(n, o)); cancelAnimationFrame(ctAF); ctPaso(); clearTimeout(contar.t); contar.t = setTimeout(ctPaso, CT_MS + 200); }
+function ctPaso() { const p = Math.min(1, (performance.now() - ctT0) / CT_MS), k = 1 - Math.pow(1 - p, 4);
+  CT.forEach((o, n) => { if (!n.isConnected) CT.delete(n); else n.data = p < 1 ? o.a + Math.round(o.q * k).toLocaleString("es-CO") + o.z : o.fin; });
+  if (p < 1) ctAF = requestAnimationFrame(ctPaso); else setTimeout(() => { if (performance.now() - ctT0 >= CT_MS) CT.clear(); }, 50); }
 // aplica mayus() a todo lo que se muestra, también a lo que escribes en minúscula; no cambia lo guardado
 function mayusEn(raiz) { const w = document.createTreeWalker(raiz, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {acceptNode:n => n.nodeType === 1 && /^(svg|script|style|textarea|input)$/i.test(n.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
   let n, bloque = null, inicio = true;
@@ -356,7 +369,7 @@ function mayusEn(raiz) { const w = document.createTreeWalker(raiz, NodeFilter.SH
     inicio = /[.·:]\s+$/.test(t); }
   raiz.querySelectorAll("[placeholder]").forEach(e => { const t = mayus(e.placeholder); if (t !== e.placeholder) e.placeholder = t; }); }
 new MutationObserver(ms => { const s = new Set();
-  ms.forEach(m => { let e = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!e || !e.isConnected || e.closest("svg")) return; while (e !== document.body && getComputedStyle(e).display === "inline") e = e.parentElement; s.add(e); });
+  ms.forEach(m => { if (CT.has(m.target)) return; let e = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!e || !e.isConnected || e.closest("svg")) return; while (e !== document.body && getComputedStyle(e).display === "inline") e = e.parentElement; s.add(e); });
   s.forEach(e => { for (let p = e.parentElement; p; p = p.parentElement) if (s.has(p)) return; mayusEn(e); }); }).observe(document.body, {childList:true, characterData:true, subtree:true});
 mayusEn(document.body);
 let toastT;
@@ -489,7 +502,7 @@ async function loadRecharts() {
     render();
   } catch (e) { RC = null; }
 }
-function rcMount(el, node) { if (!el._root) { el.innerHTML = ""; el._root = RC.ReactDOM.createRoot(el); } el._root.render(RC.h(RC.EB, null, node)); }
+function rcMount(el, node) { if (!el._root) { el.innerHTML = ""; el._root = RC.ReactDOM.createRoot(el); } el._root.render(RC.h(RC.EB, {key:animN}, node)); }
 function rcFree(el) { if (el._root) { try { el._root.unmount(); } catch (e) {} el._root = null; } }
 function RTip(props) { const {active, payload, label} = props, h = RC.h; if (!active || !payload || !payload.length) return null;
   return h("div", {className:"rtip"}, label != null && label !== "" ? h("div", {className:"rtip-h"}, label) : null,
@@ -1247,15 +1260,21 @@ function render() {
   document.body.dataset.epoca = C.modo; $("epoca-ico").innerHTML = C.modo === "semestre" ? IC.book : IC.sun; $("epoca-btn").title = "Estoy en " + MODOL[C.modo] + ". Toca para cambiar.";
   $("epoca-btn").setAttribute("aria-label", "Estoy en " + MODOL[C.modo] + ". Toca para cambiar."); renderKstrip(); renderPres(); if (!$("sh-epocas").classList.contains("hide")) renderEpList();
   renderHoy(); renderGastos(); renderIngresos(); renderCompras(); renderAhorro(); renderPanel();
-  $("fab").classList.toggle("hide", view === "hoy"); chipNube();
+  $("fab").classList.toggle("hide", view === "hoy"); chipNube(); contar();
 }
 
 function showView(v) {
+  animar();
   view = v; document.body.dataset.view = v;
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "view-" + v));
   document.querySelectorAll("nav [data-view]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
   window.scrollTo(0, 0); render();
 }
+// al volver a la app después de un rato también se anima
+let ocultoEn = 0;
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { ocultoEn = Date.now(); return; }
+  if (!ocultoEn || Date.now() - ocultoEn < 30000 || document.querySelector(".sheet:not(.hide)") || document.activeElement.matches("input,select,textarea")) return;
+  const v = document.querySelector(".view.on"), y = window.scrollY; v.classList.remove("on"); void v.offsetWidth; v.classList.add("on"); window.scrollTo(0, y); animar(); render(); });
 let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { if (view === "panel") renderPanel(); if (view === "gastos") renderGastos(); if (view === "hoy") renderHoy(); }, 150); });
 setInterval(() => { if (document.querySelector(".sheet:not(.hide)")) return; if (view === "compras") renderCompras(); if (view === "hoy") renderHoy(); }, 60000);
 
@@ -1333,7 +1352,7 @@ function nubeStore(uid) {
     del: async (c, id) => { S[c] = S[c].filter(x => x.id !== id); seguir(fbase.collection(c).doc(id).delete()); render(); },
     saveConfig: async () => { clearTimeout(cola); cola = setTimeout(flush, 350); }
   };
-  const abrir = () => { if (store || !listo()) return; store = st; note(""); if (navigator.onLine) { try { localStorage.setItem(KN, uid); } catch (e) {} } if (ensurePeriodos()) saveConfig(); };
+  const abrir = () => { if (store || !listo()) return; store = st; note(""); animar(); if (navigator.onLine) { try { localStorage.setItem(KN, uid); } catch (e) {} } if (ensurePeriodos()) saveConfig(); };
   COLS.forEach(c => fbase.collection(c).onSnapshot({includeMetadataChanges:true}, s => {
     if (s.docChanges().length || !cargadas.has(c)) S[c] = s.docs.map(d => Object.assign({}, d.data(), {id:d.id}));
     const antes = cargadas.size; if (sirve(s)) cargadas.add(c);
@@ -1418,7 +1437,7 @@ $("salir").addEventListener("click", async () => {
   await fauth.signOut().catch(() => {}); location.reload(); });
 function initStore() { const cfg = window.FINANZAS_FIREBASE;
   if (cfg && cfg.apiKey && window.firebase) return void initNube(cfg);
-  mode = "local"; store = localStore(); render();
+  mode = "local"; store = localStore(); animar(); render();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {} }
 function saveConfig() { render(); if (store) return store.saveConfig().catch(() => {}); return Promise.resolve(); }
 function setUlt(b, m) { const n = Object.assign({}, C.ult); if (b) n.bolsillo = b; if (m) n.metodo = m; if (J2(n) !== J2(C.ult)) { C.ult = n; saveConfig(); } }
