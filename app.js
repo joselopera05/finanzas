@@ -1254,8 +1254,8 @@ function csv() {
 }
 
 // ---------- render general ----------
-// el + grande agrega lo de la pestaña abierta (en Hoy están los botones de arriba; en Análisis no hay nada que agregar)
-const FAB = {gastos:["Agregar gasto", () => openGasto(null)], ingresos:["Agregar ingreso", () => openIngreso(null)], pres:["Definir topes", () => abrirTopes()], ahorro:["Agregar ahorro", () => openAhorro(null)], compras:["Agregar idea de compra", () => openCompra(null)]};
+// el + grande agrega lo de la pestaña abierta (en Hoy están los botones de arriba; en Ahorro, Abonar; en Análisis no hay nada que agregar)
+const FAB = {gastos:["Agregar gasto", () => openGasto(null)], ingresos:["Agregar ingreso", () => openIngreso(null)], pres:["Definir topes", () => abrirTopes()], compras:["Agregar idea de compra", () => openCompra(null)]};
 function render() {
   document.body.dataset.epoca = C.modo; $("epoca-ico").innerHTML = C.modo === "semestre" ? IC.book : IC.sun; $("epoca-btn").title = "Estoy en " + MODOL[C.modo] + ". Toca para cambiar.";
   $("epoca-btn").setAttribute("aria-label", "Estoy en " + MODOL[C.modo] + ". Toca para cambiar."); renderKstrip(); renderPres(); if (!$("sh-epocas").classList.contains("hide")) renderEpList();
