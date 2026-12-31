@@ -686,8 +686,7 @@ function renderSemanal() {
   $("sem-fold-s").textContent = `Ver ${gs.length} ${pl(gs.length, "gasto", "gastos")}`;
   $("sem-list").innerHTML = gs.map(x => movRow(x)).join("");
   const dp = deudaPropia(), dpHTML = dp > 0 ? `<div class="debt-box"><b>Debes ${money(dp)} a tu plata propia</b></div>` : "";
-  if (!sw.sem) { $("sem-body").innerHTML = dpHTML + `${sw.gas ? `<p class="hint">Gastado: ${money(sw.gas)}</p>` : ""}
-    <button class="ico btn" type="button" id="sem-add" style="margin-top:10px" aria-label="Registrar plata semanal" title="Registrar plata semanal">${MAS}</button>`; return; }
+  if (!sw.sem) { $("sem-body").innerHTML = `<div class="dc-h"><b>$0</b></div>` + (sw.gas ? `<p class="hint">Gastado: ${money(sw.gas)}</p>` : "") + dpHTML; return; }
   const u = sw.gas / sw.sem * 100, tone = sw.falta ? "bad" : u > 85 ? "mid" : "ok", col = {ok:"#34C759", mid:"#FF8D28", bad:"#FF383C"}[tone];
   const porDia = sw.sobra / diasQ;
   $("sem-body").innerHTML = `<div class="sem-grid">
@@ -1936,7 +1935,6 @@ $("mp-save").addEventListener("click", async () => { if (!MP || !ready("mp-err")
 // ---------- eventos generales ----------
 document.addEventListener("click", async e => {
   const v = e.target.closest("[data-view]"); if (v && v.closest("nav,.barra")) { showView(v.dataset.view); return; }
-  if (e.target.id === "sem-add") { openIngreso(null); const b = $("i-fuente").querySelector(`[data-v="${SEMANAL}"]`); if (b) b.click(); return; }
   if (e.target.closest("[data-dcnew]")) { openDeuda(null); return; }
   if (e.target.closest("[data-fjnew]")) { openFijo(null); return; }
   const gv = e.target.closest("[data-goview]"); if (gv) { showView(gv.dataset.goview); window.scrollTo({top:0}); return; }
