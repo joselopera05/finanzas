@@ -1205,3 +1205,7 @@ html[data-theme="dark"] :is(.btn.ghost,.badge,.linkbtn,.ahc-add,.chip-add,.fc-li
 html[data-theme="dark"] .fc-turn{background:rgba(28,28,30,.72);color:#fff}
 html[data-theme="dark"] .fc-ph span{background:#3A3A3C}
 html[data-theme="dark"] :is(.pill.bad,.av.bad strong,.caja-warn){color:#FF7D80!important}
+/* retirar, consignar y tuercas: algo mas pequenos, con la misma zona de toque */
+.caja-a .btn.ico,#view-hoy .caja-a .btn.ico{width:38px!important;height:38px!important;border-radius:11px}
+.caja-a .btn.ico svg{width:19px;height:19px}
+.caja-a .btn.ico::after{content:"";position:absolute;inset:-4px}
