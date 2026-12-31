@@ -699,15 +699,15 @@ function renderDC() {
   const du = S.deudas.filter(d => !deudaPagada(d)).sort((a, b) => (a.fecha || "9999") < (b.fecha || "9999") ? -1 : 1), cb = cobrosAbiertos();
   const row = (t, sub, v, f) => { const late = f && f < t0; return `<div class="dc-r"><span><b>${esc(t)}</b><small${late ? ' class="late"' : ""}>${esc(sub)}${f ? (sub ? " · " : "") + (late ? "atrasada " : "") + relD(f) : ""}</small></span><span class="v">${money(v)}</span></div>`; };
   $("dc-debo").textContent = money(du.reduce((t, d) => t + N(d.monto), 0));
-  $("dc-debo-l").innerHTML = du.length ? du.slice(0, 3).map(d => { const late = d.fecha && d.fecha < t0; return `<div class="dc-r"><span><b>${esc(deudaTit(d))}</b><small${late ? ' class="late"' : ""}>${esc(deudaSub(d))}${d.fecha ? (deudaSub(d) ? " · " : "") + (late ? "atrasada " : "") + relD(d.fecha) : ""}</small></span><span class="v">${money(N(d.monto))} <button class="btn small ok" type="button" data-pague="${esc(d.id)}" style="margin-left:6px">Pagué</button></span></div>`; }).join("") + (du.length > 3 ? `<div class="dc-more">y ${du.length - 3} más</div>` : "") : `<div class="dc-empty">Sin deudas</div>`;
+  $("dc-debo-l").innerHTML = du.length ? du.slice(0, 3).map(d => { const late = d.fecha && d.fecha < t0; return `<div class="dc-r"><span><b>${esc(deudaTit(d))}</b><small${late ? ' class="late"' : ""}>${esc(deudaSub(d))}${d.fecha ? (deudaSub(d) ? " · " : "") + (late ? "atrasada " : "") + relD(d.fecha) : ""}</small></span><span class="v">${money(N(d.monto))} <button class="btn small ok" type="button" data-pague="${esc(d.id)}" style="margin-left:6px">Pagué</button></span></div>`; }).join("") + (du.length > 3 ? `<div class="dc-more">y ${du.length - 3} más</div>` : "") : "";
   { const cm = curM(), act = fijosActivos(), pend = act.filter(f => !fijoPagado(f, cm)).map(f => ({f, d:fijoFecha(f, cm)})).sort((a, b) => a.d < b.d ? -1 : 1);
     const pag = act.length - pend.length;
     $("dc-mens").textContent = money(pend.reduce((t, x) => t + N(x.f.monto), 0));
-    $("dc-mens-l").innerHTML = !act.length ? `<div class="dc-empty">Sin pagos</div>` : !pend.length ? `<div class="dc-empty">Todo pagado ✓</div>`
+    $("dc-mens-l").innerHTML = !act.length ? "" : !pend.length ? `<div class="dc-empty">Todo pagado ✓</div>`
       : pend.slice(0, 3).map(x => `<div class="dc-r"><span><b>${esc(x.f.nombre)}</b><small${x.d < t0 ? ' class="late"' : ""}>${x.d < t0 ? "vencido " : "vence "}${relD(x.d)}</small></span><span class="v">${money(N(x.f.monto))}</span></div>`).join("")
         + (pend.length > 3 ? `<div class="dc-more">y ${pend.length - 3} más</div>` : "") + (pag ? `<div class="dc-more">${pag} ${pl(pag, "pagado", "pagados")}</div>` : ""); }
   $("dc-deben").textContent = money(cb.reduce((t, c) => t + cobroSaldo(c), 0));
-  $("dc-deben-l").innerHTML = cb.length ? cb.slice(0, 3).map(c => row(c.persona, c.concepto || "", cobroSaldo(c), c.fechaEsperada)).join("") + (cb.length > 3 ? `<div class="dc-more">y ${cb.length - 3} más</div>` : "") : `<div class="dc-empty">Nada por cobrar</div>`;
+  $("dc-deben-l").innerHTML = cb.length ? cb.slice(0, 3).map(c => row(c.persona, c.concepto || "", cobroSaldo(c), c.fechaEsperada)).join("") + (cb.length > 3 ? `<div class="dc-more">y ${cb.length - 3} más</div>` : "") : "";
 }
 function renderHoy() {
   renderCaja(); renderSemanal(); renderDC();
