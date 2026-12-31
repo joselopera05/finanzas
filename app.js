@@ -51,6 +51,7 @@ const PLAZO_C = {corto:"bad", mediano:"mid", largo:"n"};
 const PLAZO_O = {corto:0, mediano:1, largo:2};
 const compCat = a => a.ahCat ? ahcById(a.ahCat) : null;
 const MODOL = {vacaciones:"Vacaciones", semestre:"Estudiando"};
+const MAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const IC = {"sun": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4\"/></svg>", "book": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z\"/><path d=\"M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5\"/></svg>", "flame": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 22c4 0 7-2.7 7-6.8 0-3.6-2.4-6.1-4.2-8.2-.5 1.9-1.6 3.1-2.8 3.7.4-3.2-1-6.4-4-8.7.3 3.4-1.6 5.6-3 7.6C3.8 11.3 5 14 5 15.2 5 19.3 8 22 12 22z\"/></svg>", "shield": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2.8l7.5 2.8v5.8c0 4.6-3.1 8.6-7.5 9.8-4.4-1.2-7.5-5.2-7.5-9.8V5.6z\"/></svg>", "people": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6\"/><path d=\"M16 4.9a3.2 3.2 0 0 1 0 6.2M18 14.6c1.8.6 3 2.4 3 5.4\"/></svg>", "gear": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/></svg>", "pencil": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/></svg>", "wallet": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7.5A2.5 2.5 0 0 1 5.5 5H19v14H5.5A2.5 2.5 0 0 1 3 16.5z\"/><path d=\"M15 12h6v4h-6a2 2 0 0 1 0-4z\"/></svg>", "up": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M6 11l6-6 6 6\"/></svg>", "down": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M6 13l6 6 6-6\"/></svg>", "pct": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 5L5 19\"/><circle cx=\"7\" cy=\"7\" r=\"2.5\"/><circle cx=\"17\" cy=\"17\" r=\"2.5\"/></svg>", "chart": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 19V11M10 19V5M16 19v-6M3 19h18\"/></svg>", "tag": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12V4h8l9 9-8 8z\"/><circle cx=\"7.5\" cy=\"8\" r=\"1.4\"/></svg>"};
 const ico = (k, c) => `<span class="ic-i${c ? " " + c : ""}" aria-hidden="true">${IC[k]}</span>`;
 
@@ -629,7 +630,7 @@ function renderSemanal() {
   $("sem-list").innerHTML = gs.map(x => movRow(x)).join("");
   const dp = deudaPropia(), dpHTML = dp > 0 ? `<div class="debt-box"><b>Debes ${money(dp)} a tu plata propia</b></div>` : "";
   if (!sw.sem) { $("sem-body").innerHTML = dpHTML + `${sw.gas ? `<p class="hint">Gastado: ${money(sw.gas)}</p>` : ""}
-    <button class="btn" type="button" id="sem-add" style="margin-top:10px">+ Registrar plata semanal</button>`; return; }
+    <button class="ico btn" type="button" id="sem-add" style="margin-top:10px" aria-label="Registrar plata semanal" title="Registrar plata semanal">${MAS}</button>`; return; }
   const u = sw.gas / sw.sem * 100, tone = sw.falta ? "bad" : u > 85 ? "mid" : "ok", col = {ok:"#34C759", mid:"#FF8D28", bad:"#FF383C"}[tone];
   const porDia = sw.sobra / diasQ;
   $("sem-body").innerHTML = `<div class="sem-grid">
@@ -862,7 +863,7 @@ function compCard(a) {
       </dl>
       ${open ? `<div class="fbar"><div class="top" style="font-size:12px"><span>Ahorrado ${money(v)}</span><span>${Math.round(pct)}%</span></div><div class="progress"><i style="width:${pct}%;background:${esc(hc.color)}"></i></div></div>` : ""}
       ${a.nota ? `<p class="fc-note">${esc(a.nota)}</p>` : ""}
-      <div class="fc-acts"><button class="btn small" type="button" data-compre="${esc(a.id)}">Lo compré</button>${open ? `<button class="btn small ghost" type="button" data-ahcat="${esc(hc.id)}">+ Ahorrar</button>` : `<button class="btn small ghost" type="button" data-ahorrar="${esc(a.id)}">Ahorrar para esto</button>`}<button class="btn small ghost" type="button" data-editcomp="${esc(a.id)}">Editar</button><button class="btn small danger" type="button" data-noquiero="${esc(a.id)}">Ya no la quiero</button></div>
+      <div class="fc-acts"><button class="btn small" type="button" data-compre="${esc(a.id)}">Lo compré</button>${open ? `<button class="ico btn small ghost" type="button" data-ahcat="${esc(hc.id)}" aria-label="Ahorrar para esto" title="Ahorrar para esto">${MAS}</button>` : `<button class="btn small ghost" type="button" data-ahorrar="${esc(a.id)}">Ahorrar para esto</button>`}<button class="btn small ghost" type="button" data-editcomp="${esc(a.id)}">Editar</button><button class="btn small danger" type="button" data-noquiero="${esc(a.id)}">Ya no la quiero</button></div>
     </div>
   </div></div>`;
 }
@@ -871,7 +872,7 @@ function compRow(a) {
   return `<div class="it"><button type="button" class="nm" data-editcomp="${esc(a.id)}">${esc(a.nombre)}</button><span class="pr">${money(N(a.precio))}</span>
     <div class="mt"><span class="pill ${PRIOR[prio(a)]}">${prio(a)}</span>${a.plazo ? `<span class="pill ${PLAZO_C[a.plazo]}">${PLAZO[a.plazo]}</span>` : ""}<span>${a.fechaDeseada ? "Para el " + esc(fDL(a.fechaDeseada)) : "Anotada el " + esc(fDL(dayOf(a.creado || Date.now())))}</span>${a.nota ? `<span>· ${esc(a.nota)}</span>` : ""}</div>
     ${open ? `<div class="fbar"><div class="top" style="font-size:12.5px"><span>Ahorrado ${money(v)} de ${money(o)}</span><span>${Math.round(pct)}%</span></div><div class="progress"><i style="width:${pct}%;background:${esc(hc.color)}"></i></div></div>` : ""}
-    <div class="ac"><button class="btn small" type="button" data-compre="${esc(a.id)}">Lo compré</button>${open ? `<button class="btn small ghost" type="button" data-ahcat="${esc(hc.id)}">+ Ahorrar</button>` : `<button class="btn small ghost" type="button" data-ahorrar="${esc(a.id)}">Ahorrar para esto</button>`}<button class="btn small ghost" type="button" data-editcomp="${esc(a.id)}">Editar</button><button class="btn small danger" type="button" data-noquiero="${esc(a.id)}">Ya no la quiero</button></div></div>`;
+    <div class="ac"><button class="btn small" type="button" data-compre="${esc(a.id)}">Lo compré</button>${open ? `<button class="ico btn small ghost" type="button" data-ahcat="${esc(hc.id)}" aria-label="Ahorrar para esto" title="Ahorrar para esto">${MAS}</button>` : `<button class="btn small ghost" type="button" data-ahorrar="${esc(a.id)}">Ahorrar para esto</button>`}<button class="btn small ghost" type="button" data-editcomp="${esc(a.id)}">Editar</button><button class="btn small danger" type="button" data-noquiero="${esc(a.id)}">Ya no la quiero</button></div></div>`;
 }
 
 // ---------- AHORRO ----------
@@ -1130,7 +1131,7 @@ function render() {
   document.body.dataset.epoca = C.modo; $("epoca-ico").innerHTML = C.modo === "semestre" ? IC.book : IC.sun; $("epoca-btn").title = "Estoy en " + MODOL[C.modo] + ". Toca para cambiar.";
   $("epoca-btn").setAttribute("aria-label", "Estoy en " + MODOL[C.modo] + ". Toca para cambiar."); renderKstrip(); renderPres(); if (!$("sh-epocas").classList.contains("hide")) renderEpList();
   renderHoy(); renderGastos(); renderIngresos(); renderCompras(); renderAhorro(); renderPanel();
-  $("fab").classList.toggle("hide", view === "hoy"); $("inicio").classList.toggle("hide", !store || view !== "hoy" || !vacio()); chipNube(); if (mode === "nube") $("inicio-t").textContent = "Tu cuenta está vacía. Carga tu respaldo una sola vez y aparecerá en todos tus dispositivos, o registra tu primer movimiento.";
+  $("fab").classList.toggle("hide", view === "hoy"); chipNube();
 }
 
 function showView(v) {
@@ -1182,9 +1183,11 @@ async function cargarRespaldo(f) { if (!store) { toast("Todavía se están carga
 // ---------- sincronización (Firebase) ----------
 let fdb = null, fauth = null, fbase = null, cargadas = null, errNube = "", subiendo = false;
 const listo = () => mode !== "nube" || (loaded && cargadas && cargadas.size === COLS.length);
+const NUBE = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5a4 4 0 0 1-.5 8z"/>${p}</svg>`;
 function chipNube() { const e = $("nube"); if (mode !== "nube") { e.classList.add("hide"); return; }
-  const [txt, col] = errNube ? ["No se pudo guardar", "#E9152D"] : !listo() ? ["Conectando…", "#8E8E93"] : !navigator.onLine ? ["Sin internet: se sube al volver", "#C55300"] : subiendo ? ["Guardando…", "#8E8E93"] : ["Sincronizado", "#008932"];
-  e.classList.remove("hide"); e.style.color = col; e.textContent = txt; }
+  const [txt, col, ic] = errNube ? ["No se pudo guardar", "#E9152D", '<path d="M12 11v3M12 16.2v.01"/>'] : !listo() ? ["Conectando…", "#8E8E93", '<path d="M9 14.2v.01M12 14.2v.01M15 14.2v.01"/>'] : !navigator.onLine ? ["Sin internet: se sube al volver", "#C55300", '<path d="M4 3.5l16 17"/>'] : subiendo ? ["Guardando…", "#8E8E93", '<path d="M12 16.3v-4.5M10 13.4l2-2 2 2"/>'] : ["Sincronizado", "#008932", '<path d="M9.3 13.8l2 2 3.6-3.8"/>'];
+  e.classList.remove("hide"); if (e.title === txt) return; e.style.color = col; e.title = txt; e.setAttribute("aria-label", txt); e.innerHTML = NUBE(ic); }
+$("nube").addEventListener("click", () => toast($("nube").title));
 ["online","offline"].forEach(k => window.addEventListener(k, chipNube));
 let subN = 0;
 function seguir(p) { subiendo = true; const n = ++subN; chipNube();
@@ -1331,7 +1334,7 @@ function openGasto(x) {
   openSheet("sh-gasto", x ? null : "g-monto");
 }
 function gCatsChips(sel) {
-  $("g-cats").innerHTML = chipsHTML(C.cats.map(c => [c.id, c.nombre, c.color]), sel) + `<button type="button" class="chip-t chip-add" id="g-cn-open" aria-expanded="${!$("g-cnew").classList.contains("hide")}">+ Nueva</button>`;
+  $("g-cats").innerHTML = chipsHTML(C.cats.map(c => [c.id, c.nombre, c.color]), sel) + `<button type="button" class="ico chip-t chip-add" id="g-cn-open" aria-expanded="${!$("g-cnew").classList.contains("hide")}" aria-label="Nueva opción" title="Nueva opción">${MAS}</button>`;
   const ed = C.cats.filter(c => !FIXED_CATS.includes(c.id));
   $("g-cn-list").innerHTML = ed.length ? `<span class="lb" style="margin-top:4px">Tus categorías</span>` + ed.map(c => `<div class="fn-row"><i style="background:${esc(c.color)}"></i><input class="inp sm" data-gcren="${esc(c.id)}" value="${esc(c.nombre)}" aria-label="Nombre de la categoría" maxlength="30"><button type="button" class="x-btn" data-gcdel="${esc(c.id)}" aria-label="Borrar ${esc(c.nombre)}">×</button></div>`).join("") : "";
 }
@@ -1402,7 +1405,7 @@ $("i-medio").addEventListener("click", e => { const b = e.target.closest("[data-
 function iFuentesChips(sel) {
   const fs = fuentesAll(); if (sel === "Cobros") fs.push(FUENTE_COBRO);
   if (sel && !fs.some(f => f[0] === sel)) fs.push([sel, fuenteColor(sel)]);
-  $("i-fuente").innerHTML = chipsHTML(fs.map(([f, c]) => [f, f, c]), sel) + `<button type="button" class="chip-t chip-add" id="i-fn-open" aria-expanded="${!$("i-fnew").classList.contains("hide")}">+ Nueva</button>`;
+  $("i-fuente").innerHTML = chipsHTML(fs.map(([f, c]) => [f, f, c]), sel) + `<button type="button" class="ico chip-t chip-add" id="i-fn-open" aria-expanded="${!$("i-fnew").classList.contains("hide")}" aria-label="Nueva opción" title="Nueva opción">${MAS}</button>`;
   const ex = C.fuentesExtra || [];
   $("i-fn-list").innerHTML = ex.length ? `<span class="lb" style="margin-top:4px">Tus fuentes</span>` + ex.map((x, i) => `<div class="fn-row"><i style="background:${esc(x.color)}"></i><input class="inp sm" data-fnren="${i}" value="${esc(x.nombre)}" aria-label="Nombre de la fuente" maxlength="30"><button type="button" class="x-btn" data-fndel="${i}" aria-label="Borrar ${esc(x.nombre)}">×</button></div>`).join("") : "";
 }
@@ -1491,7 +1494,7 @@ $("a-tipo").addEventListener("click", e => { const b = e.target.closest("[data-v
 chipPick("a-quien");
 chipPick("a-bol"); $("a-met").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) setSeg("a-met", b.dataset.v); });
 function aCatChips(sel) { const list = [["__fondo", "Fondo", "#00C3D0"]].concat(ahcAbiertas().map(c => [c.id, c.nombre, c.color])); if (sel && sel !== "__fondo" && !ahcAbiertas().some(c => c.id === sel) && ahcById(sel)) list.push([sel, ahcName(sel), ahcColor(sel)]);
-  $("a-cat").innerHTML = chipsHTML(list, sel, true) + `<button type="button" class="chip-t sm add" id="a-cat-add">+ Nueva</button>`; }
+  $("a-cat").innerHTML = chipsHTML(list, sel, true) + `<button type="button" class="ico chip-t sm add" id="a-cat-add" aria-label="Nueva opción" title="Nueva opción">${MAS}</button>`; }
 $("a-cat").addEventListener("click", e => { if (e.target.closest("#a-cat-add")) { $("a-newcat").classList.remove("hide"); $("a-newcat-n").focus(); return; }
   const b = e.target.closest("[data-v]"); if (!b) return; $("a-cat").querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); aQuienUI(); });
 function addAhCat() { const n = $("a-newcat-n").value.trim(); if (!n) return; const ex = C.ahCats.find(c => norm(c.nombre) === norm(n));
@@ -1675,7 +1678,7 @@ function openFijo(f) { FJ = f || null; $("fj-title").textContent = f ? "Editar p
   $("fj-del").classList.toggle("hide", !f); $("fj-err").textContent = ""; openSheet("sh-fijo", f ? null : "fj-nom"); }
 function fjTiposChips(sel) {
   const ts = tiposAll(); if (sel && !ts.some(t => t[0] === sel)) ts.push([sel, "otros", "#8E8E93"]);
-  $("fj-tipo").innerHTML = chipsHTML(ts.map(([t, , c]) => [t, t, c]), sel, true) + `<button type="button" class="chip-t chip-add sm" id="fj-tn-open">+ Nuevo</button>`;
+  $("fj-tipo").innerHTML = chipsHTML(ts.map(([t, , c]) => [t, t, c]), sel, true) + `<button type="button" class="ico chip-t chip-add sm" id="fj-tn-open" aria-label="Nuevo tipo" title="Nuevo tipo">${MAS}</button>`;
   const ex = C.tipos || [];
   $("fj-tn-list").innerHTML = ex.length ? `<span class="lb" style="margin-top:4px">Editar tipos</span>` + ex.map((x, i) => `<div class="fn-row"><i style="background:${esc(x.color)}"></i><input class="inp sm" data-tnren="${i}" value="${esc(x.nombre)}" aria-label="Nombre del tipo" maxlength="30"><button type="button" class="x-btn" data-tndel="${i}" aria-label="Borrar ${esc(x.nombre)}">×</button></div>`).join("") : "";
 }

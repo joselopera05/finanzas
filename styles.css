@@ -1083,7 +1083,7 @@ td.pos,.pos{color:#008932}td.neg,.neg{color:#E9152D}
 #view-hoy .dc-card .linkbtn{min-height:22px;font-size:12.5px}
 #view-hoy .dc-card{gap:3px}
 #view-hoy .ks .foot .fs,#view-hoy .ks .foot .dl.n{display:none}
-#view-hoy .caja-s{flex-wrap:nowrap;gap:4px}
+#view-hoy .caja-s{flex-wrap:wrap;gap:4px}
 #view-hoy .dc-h .l{font-size:12px}
 #view-hoy .dc-h b{font-size:20px;line-height:24px}
 #view-hoy .dc-r{padding:4px 0;font-size:13px}
@@ -1141,13 +1141,11 @@ td.pos,.pos{color:#008932}td.neg,.neg{color:#E9152D}
 [hidden]{display:none!important}img{max-width:100%}
 #login{display:none;max-width:400px;margin:12vh auto 0}@media (max-width:440px){#login{margin:8vh 16px 0}}
 body.sin-sesion #login{display:block}body.sin-sesion>.barra,body.espera>.barra,body.sin-sesion>.wrap,body.sin-sesion>nav,body.sin-sesion>#fab,body.espera>.wrap,body.espera>nav,body.espera>#fab{display:none!important}
-#nube{font-size:12px;line-height:16px;font-weight:600}#nube.hide{display:none!important}
 
 /* ===== barra superior ===== */
 .barra{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 28px;background:#fff;border-bottom:1px solid rgba(60,60,67,.12)}
 .barra-logo{width:42px;height:42px;flex:none;border:0;border-radius:12px;background:#E3F1FD;color:#0088FF;display:grid;place-items:center;padding:0}
 .barra-logo svg{width:24px;height:24px}
-#nube{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .menu{margin-left:auto;display:flex;gap:4px;min-width:0}
 .menu button{border:0;background:none;padding:0 12px;min-height:44px;font-size:14px;font-weight:500;color:#1D1D1F;white-space:nowrap;border-radius:8px;position:relative;transition:color .15s ease-out}
 .menu button:hover{color:#0088FF}
@@ -1163,3 +1161,15 @@ body[data-epoca="semestre"] .ep-ico{color:#6155F5}
 .barra .av-pop{top:calc(env(safe-area-inset-top,0px) + 72px)}
 @media (max-width:1040px){.menu{gap:0}.menu button{padding:0 8px;font-size:13.5px}.menu button[aria-selected="true"]::after{left:8px;right:8px}}
 @media (max-width:859px){.menu{display:none}.barra{padding:6px 16px;min-height:56px}.barra-der{margin-left:auto}}
+
+/* ===== botones con icono ===== */
+#nube{width:44px;height:44px;margin-left:-6px;flex:none;border:0;background:none;padding:0;display:grid;place-items:center}
+#nube.hide{display:none}#nube svg{width:26px;height:26px;pointer-events:none}
+.btn.ico,.badge.ico,.chip-t.ico{display:inline-grid!important;place-items:center;flex:none!important;width:44px!important;min-width:0!important;height:44px!important;min-height:0!important;padding:0!important;position:relative}
+.btn.ico svg,.badge.ico svg,.chip-t.ico svg{width:22px;height:22px;pointer-events:none}
+.btn.ico.small,.badge.ico,#view-hoy .btn.ico.small,#view-hoy .badge.ico{width:34px!important;height:34px!important}
+.btn.ico.small svg,.badge.ico svg{width:18px;height:18px}
+.btn.ico.small::after,.badge.ico::after{content:"";position:absolute;inset:-5px}
+.chip-t.ico.sm{width:38px!important;height:38px!important}
+.btn.ico.img-up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.caja-a,#view-hoy .caja-a{display:flex;gap:8px}.caja-a .btn:not(.ico),#view-hoy .caja-a .btn:not(.ico){min-height:44px;padding:0 16px}
