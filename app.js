@@ -589,7 +589,7 @@ function renderCaja() {
     $(id).innerHTML = `<b${v < 0 ? ' class="neg"' : ""}>${money(v)}</b>`;
     const bv = N((C.base || {})[k]);
     $(id + "-b").innerHTML = "";
-    $(id + "-s").innerHTML = v < 0 ? `<span class="caja-warn">No puede quedar en negativo: toca <b>Ajustar</b> y escribe lo que tienes de verdad.</span>`
+    $(id + "-s").innerHTML = v < 0 ? `<span class="caja-warn">No puede quedar en negativo: toca la <b>tuerca</b> y escribe lo que tienes de verdad.</span>`
       : `${t.ent ? `<span class="dpill up">+${money(t.ent)}</span>` : ""}${t.sal ? `<span class="dpill dn">−${money(t.sal)}</span>` : ""}`; });
   const list = S.caja.slice().sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "") || N(b.creado) - N(a.creado));
   $("cj-card").classList.toggle("hide", !list.length);
