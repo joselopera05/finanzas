@@ -1328,3 +1328,6 @@ body:is(.sin-sesion,.espera)>.tuerca{display:none!important}
 .qa{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .qbtn.n{--qc:var(--blue)}.qbtn.n .ng-1,.qbtn.n[aria-pressed="true"] .ng-0{display:none}.qbtn.n[aria-pressed="true"] .ng-1{display:block}
 #view-hoy .qbtn.n[aria-pressed="true"]{background:color-mix(in srgb,var(--blue) 18%,var(--surface))}
+/* barra de arriba unida al fondo de la pagina, sin raya */
+.barra{background:var(--bg);border-bottom:0}
+.barra .av-bell,.barra .epoca-btn{background:var(--surface);box-shadow:var(--shadow)}
