@@ -1348,3 +1348,5 @@ body:is(.sin-sesion,.espera)>.tuerca{display:none!important}
 @media (max-width:859px) and (prefers-reduced-motion:reduce){.lente{transition:none}}
 @media (max-width:859px) and (prefers-reduced-transparency:reduce){nav.tabs-bottom{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media (max-width:859px) and (prefers-contrast:more){nav.tabs-bottom{background:var(--surface)!important;box-shadow:0 0 0 1px var(--muted)!important}}
+/* los 4 botones de Hoy, un poco mas grandes en el celular */
+@media (max-width:859px){#view-hoy .qa{margin-top:-4px}#view-hoy .qbtn{min-height:62px!important;border-radius:18px!important}#view-hoy .qbtn .qi{width:40px;height:40px}#view-hoy .qbtn .qi svg{width:21px;height:21px}}
