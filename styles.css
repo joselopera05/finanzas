@@ -1328,5 +1328,5 @@ html[data-theme="dark"] :is(.pill.bad,.av.bad strong,.caja-warn){color:#FF7D80!i
 .tuerca.hide{display:none}.tuerca svg{width:24px;height:24px}.tuerca:active{transform:scale(.92)}
 html[data-theme="dark"] .tuerca{background:var(--elev)}
 body:is(.sin-sesion,.espera)>.tuerca{display:none!important}
-@media (min-width:860px){body[data-view="compras"] #fab:not(.hide){display:grid}.tuerca{left:28px;bottom:32px}}
+@media (min-width:860px){#fab:not(.hide){display:grid}.tuerca{left:28px;bottom:32px}}
 .fd-cat{align-items:center;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
