@@ -1173,3 +1173,5 @@ body[data-epoca="semestre"] .ep-ico{color:#6155F5}
 .chip-t.ico.sm{width:38px!important;height:38px!important}
 .btn.ico.img-up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .caja-a,#view-hoy .caja-a{display:flex;gap:8px}.caja-a .btn:not(.ico),#view-hoy .caja-a .btn:not(.ico){min-height:44px;padding:0 16px}
+.barra-izq{display:flex;align-items:center;gap:14px}
+@media (min-width:860px){.barra{display:grid;grid-template-columns:1fr auto 1fr}.menu{margin:0}.barra-der{justify-self:end}}

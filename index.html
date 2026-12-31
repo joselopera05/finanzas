@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body data-view="hoy">
 <main id="login" class="card"><h1>Finanzas</h1><p class="hint">Entra con tu usuario para ver tus registros en este dispositivo.</p>
@@ -21,8 +21,10 @@
   <p class="err" id="lg-err" role="alert"></p>
   <div class="actions"><button class="btn" type="submit" id="lg-go">Entrar</button><button class="btn ghost" type="button" id="lg-olvido">Olvidé mi contraseña</button></div></form></main>
 <header class="barra">
+  <div class="barra-izq">
   <button type="button" class="barra-logo" data-view="hoy" aria-label="Ir a Hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg></button>
   <button type="button" id="nube" class="hide"></button>
+  </div>
   <nav class="menu" role="tablist" aria-label="Secciones">
     <button type="button" role="tab" data-view="hoy" aria-selected="true">Hoy</button>
     <button type="button" role="tab" data-view="gastos" aria-selected="false">Gastos</button>
@@ -643,8 +645,8 @@
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-auth-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
-<script src="config.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="app.js?v=6"></script>
 
 </body>
 </html>
