@@ -895,14 +895,14 @@ const abrirTopes = () => { tpM = C.modo; tpAb = ""; renderCatEd(); openSheet("sh
 // ---------- PRESUPUESTO ----------
 function renderPres() {
   const cm = curM(), t = tot(movsMes(cm)), pt = presTotal(cm), rp = realPres(cm, t), dm = daysInM(cm), dh = parse(today()).getDate(), mark = dh / dm * 100;
-  $("pres-t").textContent = "Presupuesto de " + mesL(cm);
-  $("pres-modo").innerHTML = (C.modo === "semestre" ? ico("book") : ico("sun")) + MODOL[C.modo];
+  $("pres-t").textContent = mesL(cm).split(" ")[0];
+  $("pres-modo").innerHTML = C.modo === "semestre" ? IC.book : IC.sun; ["data-tip", "aria-label"].forEach(a => $("pres-modo").setAttribute(a, MODOL[C.modo]));
   const rows = C.cats.map(c => ({c, p:presOf(cm, c.id), g:t.cat[c.id] || 0})).filter(r => r.p || r.g).sort((a, b) => (a.p ? 0 : 1) - (b.p ? 0 : 1) || (a.p ? b.g / b.p - a.g / a.p : b.g - a.g));
   $("pres-bars").innerHTML = rows.length ? rows.map(r => { if (!r.p) return `<button class="bcat" type="button" data-ptope="${esc(r.c.id)}"><div class="top"><span class="n"><i style="background:${esc(r.c.color)}"></i>${esc(r.c.nombre)}</span><span class="v"><b>${money(r.g)}</b> <span class="pill n">Poner tope</span></span></div></button>`; const u = r.g / r.p * 100;
     return `<div class="bcat"><div class="top"><span class="n"><i style="background:${esc(r.c.color)}"></i>${esc(r.c.nombre)}</span><span class="v"><b>${money(r.g)}</b> de ${money(r.p)}</span></div>
       <div class="progress"><i style="width:${Math.min(100, u)}%;background:${barColor(u)}"></i><b style="left:${mark}%"></b></div>
       <div class="s" style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:4px"><span>${r.g > r.p ? `Te pasaste ${money(r.g - r.p)}` : `Te quedan ${money(r.p - r.g)}`}</span>${usoPill(u, true)}</div></div>`; }).join("")
-    : `<div class="empty">Aún no tienes topes para ${MODOL[C.modo].toLowerCase()}. Ponlos abajo en “Topes por categoría”.</div>`;
+    : `<div class="empty">Aún no tienes topes para ${MODOL[C.modo].toLowerCase()}. Ponlos con el lápiz.</div>`;
   const sinTope = t.gasPres - rp, proy = dh >= 5 ? rp / dh * dm : null;
   const upr = pt ? rp / pt * 100 : 0;
   $("pres-sum").innerHTML = pt ? gauge("", upr / 100, "#0088FF", Math.round(upr) + "%", "usado", upr > 100 ? "bad" : upr > mark + 2 ? "mid" : "ok", upr > 100 ? "Te pasaste del presupuesto" : upr > mark + 2 ? "Vas más rápido que el mes" : "Vas a buen ritmo", `Día ${dh} de ${dm}`) + `<div class="big" style="color:${rp > pt ? "var(--neg)" : "var(--ink)"}">${money(pt - rp)}</div><div class="muted" style="font-size:12.5px;margin-top:-6px">${rp > pt ? "te pasaste del presupuesto" : "te quedan este mes"}</div>
