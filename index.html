@@ -12,11 +12,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script src="tema.js?v=21"></script>
-<link rel="stylesheet" href="styles.css?v=21">
+<script src="tema.js?v=22"></script>
+<link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body data-view="hoy">
-<main id="login" class="card"><h1>Finanzas</h1><p class="hint">Entra con tu usuario para ver tus registros en este dispositivo.</p>
+<main id="login" class="card"><h1>Finanzas</h1>
   <form id="lg-form"><div class="fld"><label for="lg-mail">Correo</label><input class="inp" id="lg-mail" type="email" autocomplete="username" required></div>
   <div class="fld"><label for="lg-pass">Contraseña</label><input class="inp" id="lg-pass" type="password" autocomplete="current-password" required></div>
   <p class="err" id="lg-err" role="alert"></p>
@@ -90,7 +90,6 @@
       </div>
       <div class="card s12 hide" id="cj-card">
         <div class="h-row"><h2>Retiros, consignaciones y ajustes</h2><span class="muted" style="font-size:13px" id="cj-n"></span></div>
-        <p class="hint">Toca uno para editarlo o borrarlo.</p>
         <div id="cj-list" style="margin-top:6px"></div>
       </div>
       <div class="trio s12"><div id="hoy-kpis" style="display:contents"></div><div class="kpi racha-k" id="hoy-rachas"></div></div>
@@ -122,19 +121,16 @@
       </div>
       <div class="card s8 hero tall2">
         <div class="h-row"><h2 id="g-list-t">Gastos del mes</h2><span id="g-filter"></span></div>
-        <p class="hint">Toca cualquier registro para editarlo o borrarlo. Toca una categoría a la izquierda para ver solo esos gastos.</p>
         <input class="inp sm" id="g-q" type="search" placeholder="Buscar: tinto, pasaje, almuerzo…" aria-label="Buscar gasto" style="margin-top:12px">
         <div id="g-list" style="margin-top:6px"></div>
       </div>
       <div class="card s4">
         <div class="h-row"><h2>Pagos mensuales</h2><button class="ico btn small" type="button" id="fijo-add" aria-label="Agregar pago mensual" title="Agregar pago mensual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-        <p class="hint">Suscripciones, créditos, plan de celular, servicios. Marca “Pagado” y queda como gasto.</p>
         <div id="fijos-tot" class="muted" style="font-size:13px;font-weight:600;margin-top:10px"></div>
         <div class="list" id="fijos-list"></div>
       </div>
       <div class="card s12 deudas-card">
         <div class="h-row"><h2>Deudas</h2><button class="ico btn small" type="button" id="deuda-add" aria-label="Agregar deuda" title="Agregar deuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-        <p class="hint">Lo que debes: cuánto, a quién, por qué y cuándo lo pagas. Toca <b>Pagué</b> y queda como gasto.</p>
         <div id="deudas-tot" class="deudas-tot"></div>
         <div class="deudas-grid" id="deudas-list"></div>
         <details class="fold hide" style="margin-top:14px" id="deudas-fold"><summary style="font-size:15px">Ya pagadas</summary><div class="list" id="deudas-pagadas"></div></details>
@@ -153,12 +149,10 @@
       </div>
       <div class="card s8 hero tall2">
         <h2>Ingresos del mes</h2>
-        <p class="hint">Toca cualquier registro para editarlo o borrarlo.</p>
         <div id="i-list" style="margin-top:6px"></div>
       </div>
       <div class="card s4">
         <div class="h-row"><h2>Por cobrar</h2><button class="ico btn small" type="button" data-new="cobro" aria-label="Agregar cuenta por cobrar" title="Agregar cuenta por cobrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-        <p class="hint">Plata que te deben. Al tocar “Me pagó” se suma a tus ingresos.</p>
         <div id="cobros-tot" style="font-size:13.5px;font-weight:600;margin-top:10px"></div>
         <div class="list" id="cobros-list"></div>
         <details class="fold" style="margin-top:14px" id="cobrados-fold"><summary style="font-size:15px">Ya cobradas</summary><div class="list" id="cobrados-list"></div></details>
@@ -171,7 +165,6 @@
     <div class="bento">
       <div class="card s8 hero">
         <div class="h-row"><h2 id="pres-t"></h2><div class="badges"><span class="pill ac" id="pres-modo"></span><button class="badge" type="button" id="topes-open"><span class="ic-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>Definir topes</button></div></div>
-        <p class="hint">Cuánto llevas gastado frente al tope de cada categoría. La raya marca el día del mes.</p>
         <div id="pres-bars" class="cat-grid" style="margin-top:6px"></div>
       </div>
       <div class="card s4">
@@ -205,7 +198,7 @@
         <div class="actions"><button class="btn ghost small" type="button" data-new="ahorro">Pasé o saqué de Ahorro</button></div>
       </div>
       <div class="card s12">
-        <details class="fold"><summary>Historial de ahorro</summary><p class="hint">Toca cualquier registro para editarlo o borrarlo.</p><div id="ah-hist" style="margin-top:6px"></div></details>
+        <details class="fold"><summary>Historial de ahorro</summary><div id="ah-hist" style="margin-top:6px"></div></details>
       </div>
     </div>
   </section>
@@ -234,17 +227,15 @@
       <div class="insights s12" id="pn-ins"></div>
       <div class="card s12"><h2>Cómo va el mes</h2><div class="gauges" id="pn-rings"></div></div>
       <div class="kgrid s12" id="pn-kpis"></div>
-      <div class="card s7 lift"><div class="h-row"><h2>Evolución del mes</h2><span class="pill ac" id="flujo-v"></span></div><p class="hint" id="flujo-h"></p><div id="sm-flujo"></div><div class="chart-box" id="ch-flujo"></div></div>
+      <div class="card s7 lift"><div class="h-row"><h2>Evolución del mes</h2><span class="pill ac" id="flujo-v"></span></div><div id="sm-flujo"></div><div class="chart-box" id="ch-flujo"></div></div>
       <div class="card s5 tall">
         <h2>Cierre del mes</h2>
-        <p class="hint">Lo que dicen tus números.</p>
         <div class="diag" id="pn-diag"></div>
       </div>
-      <div class="card s7 lift"><div class="h-row"><h2>Ingresos vs. gastos</h2><div class="legend" style="margin:0"><span><i style="background:#34C759"></i>Ingresos</span><span><i style="background:#FF383C"></i>Gastos</span><span><i style="background:#6155F5"></i>Ahorro</span></div></div><p class="hint">Últimos 6 meses.</p><div id="sm-ige"></div><div class="chart-box" id="ch-ige"></div></div>
+      <div class="card s7 lift"><div class="h-row"><h2>Ingresos vs. gastos</h2><div class="legend" style="margin:0"><span><i style="background:#34C759"></i>Ingresos</span><span><i style="background:#FF383C"></i>Gastos</span><span><i style="background:#6155F5"></i>Ahorro</span></div></div><div id="sm-ige"></div><div class="chart-box" id="ch-ige"></div></div>
       <div class="card s7 lift"><h2>Gastos por categoría</h2><div id="ch-dona"></div></div>
       <div class="card s12">
         <div class="h-row"><h2>Vacaciones vs. Estudiando</h2><button class="badge" type="button" id="ep-open">Fechas de cada época</button></div>
-        <p class="hint">Promedios por cada 30 días en cada época, según la fecha de cada registro.</p>
         <div class="ep-grid">
           <div><div class="chart-box" id="ch-epocas"></div></div>
           <div><div class="table-wrap" id="ep-table"></div><div class="diag" id="ep-diag"></div></div>
@@ -253,12 +244,10 @@
       <div class="card s12">
         <h2>Esperado vs. real</h2>
         <h3 class="sub-h">Presupuesto por categoría</h3>
-        <p class="hint">Lo pagado con plata ahorrada para esa compra no cuenta contra el presupuesto.</p>
         <div class="table-wrap" id="evr-cat"></div>
         <h3 class="sub-h">Meses anteriores</h3>
         <div class="table-wrap" id="evr-hist"></div>
         <h3 class="sub-h">Fondo semanal</h3>
-        <p class="hint">Esperado = el porcentaje de lo que te entró cada semana. Real = lo que apartaste.</p>
         <div class="table-wrap" id="evr-metas"></div>
         <h3 class="sub-h">Ahorros con objetivo</h3>
         <div class="table-wrap" id="evr-ahcat"></div>
@@ -272,12 +261,10 @@
       <div class="card s6">
         <div class="h-row"><h2>Gastos hormiga</h2>
           <label class="muted" style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px">Hasta <input class="inp sm money" id="hor-u" inputmode="numeric" style="width:120px"></label></div>
-        <p class="hint">Gastos pequeños con el mismo concepto que se repiten en el mes.</p>
         <div class="table-wrap" id="hormiga"></div>
       </div>
       <div class="card s6">
         <h2>Resumen y exportar</h2>
-        <p class="hint">El resumen es del mes elegido arriba; puedes pegárselo a Claude u otro asistente. El CSV trae todos tus registros.</p>
         <div class="actions">
           <button class="btn" type="button" id="pn-sum">Copiar resumen para Claude</button>
           <button class="btn ghost" type="button" id="pn-csv">Exportar a CSV</button>
@@ -307,7 +294,6 @@
 <div class="sheet hide" id="sh-secs" role="dialog" aria-modal="true" aria-labelledby="secs-title">
   <div class="card sheet-in">
     <div class="sh-head"><h2 id="secs-title">Secciones</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
-    <p class="hint">Cámbiales el nombre o el color, o quítalas. Las ideas de una sección que quites pasan a Otros.</p>
     <div id="sec-ed" style="margin-top:6px"></div>
     <div class="actions"><button class="ico btn ghost small" type="button" id="sec-add" aria-label="Agregar sección" title="Agregar sección"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn small" type="button" data-close>Listo</button></div>
   </div>
@@ -398,7 +384,6 @@
 <div class="sheet hide" id="sh-epocas" role="dialog" aria-modal="true" aria-labelledby="ep-title">
   <div class="card sheet-in">
     <div class="sh-head"><h2 id="ep-title">Fechas de cada época</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
-    <p class="hint">Cada vez que cambias entre Vacaciones y Estudiando queda anotado desde ese día. Aquí puedes agregar épocas pasadas o corregir fechas.</p>
     <div id="ep-list" style="margin-top:8px"></div>
     <h3 style="font-size:15px;margin-top:16px">Agregar un cambio de época</h3>
     <div class="g2">
@@ -645,8 +630,8 @@
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-auth-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
-<script src="config.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="config.js?v=22"></script>
+<script src="app.js?v=22"></script>
 
 </body>
 </html>

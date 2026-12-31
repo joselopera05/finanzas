@@ -643,16 +643,16 @@ function openCaja(tipo, c) {
   CJ = c || null; CJT = c ? (c.tipo === "ajuste" ? "ajuste-" + c.medio : c.tipo) : tipo;
   if (CJT.startsWith("base-")) { const k = CJT.slice(5), bv = N((C.base || {})[k]);
     $("cj-title").textContent = "Base inicial: " + (k === "ef" ? "efectivo" : "transferencia");
-    $("cj-h").textContent = "Es la plata con la que empezaste a registrar. Se suma a tu saldo, pero no es un ingreso: no cuenta para el % del fondo ni para tus ahorros.";
+    $("cj-h").textContent = "";
     $("cj-lab").textContent = `¿Con cuánto empezaste en ${k === "ef" ? "efectivo" : "transferencia"}?`;
     $("cj-monto").value = bv ? mVal(bv) : ""; $("cj-fecha-f").classList.add("hide"); $("cj-nota").closest(".fld").classList.add("hide");
     $("cj-del").textContent = "Quitar base"; $("cj-del").classList.toggle("hide", !bv); $("cj-err").textContent = ""; openSheet("sh-caja", "cj-monto"); return; }
   $("cj-fecha-f").classList.remove("hide"); $("cj-nota").closest(".fld").classList.remove("hide"); $("cj-del").textContent = "Borrar";
   const r = cajaSaldos(c ? c.id : null), aj = CJT.startsWith("ajuste"), md = aj ? CJT.slice(7) : "";
-  const T = {retirar:["Retirar", "Pasa plata de transferencia a efectivo (por ejemplo, sacar en un cajero).", "¿Cuánto retiraste?"],
-    consignar:["Consignar", "Pasa plata de efectivo a transferencia (por ejemplo, consignar en el banco o cargar Nequi).", "¿Cuánto consignaste?"],
-    "ajuste-tr":["Ajustar transferencia", `Según tus registros deberías tener ${money(Math.round(r.tr.v))}. Escribe lo que de verdad tienes en tus cuentas y apps y se corrige.`, "¿Cuánto tienes de verdad en transferencia?"],
-    "ajuste-ef":["Ajustar efectivo", `Según tus registros deberías tener ${money(Math.round(r.ef.v))}. Cuenta tu efectivo y escribe cuánto tienes de verdad.`, "¿Cuánto tienes de verdad en efectivo?"]}[CJT];
+  const T = {retirar:["Retirar", "", "¿Cuánto retiraste?"],
+    consignar:["Consignar", "", "¿Cuánto consignaste?"],
+    "ajuste-tr":["Ajustar transferencia", `Según tus registros: ${money(Math.round(r.tr.v))}`, "¿Cuánto tienes de verdad en transferencia?"],
+    "ajuste-ef":["Ajustar efectivo", `Según tus registros: ${money(Math.round(r.ef.v))}`, "¿Cuánto tienes de verdad en efectivo?"]}[CJT];
   $("cj-title").textContent = (c ? "Editar: " : "") + T[0]; $("cj-h").textContent = T[1]; $("cj-lab").textContent = T[2];
   $("cj-monto").value = c ? mVal(aj ? N(c.real) : N(c.monto)) : "";
   $("cj-fecha").value = c ? c.fecha : today(); $("cj-nota").value = c ? c.nota || "" : "";
@@ -1050,7 +1050,6 @@ function renderPanel() {
   if (view !== "panel") return;
   vDonut($("ch-dona"), Object.entries(t.catAll).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({l:catName(id), v, c:catColor(id)})), mesC(m));
   const fl = flujoMes(m);
-  $("flujo-h").textContent = fl.labels.length ? `Lo que te queda día a día en ${mesL(m)}: ingresos menos gastos y ahorros.` : "";
   $("flujo-v").textContent = "Te queda " + money(t.disp);
   renderEpocas();
   vArea($("ch-flujo"), {labels:fl.labels, values:fl.values, name:"Te queda", color:"var(--green-ink)", empty:"Aún no hay registros este mes."});
@@ -1633,7 +1632,7 @@ const cOpts = () => optsSummary("c-opts-s", [chipVal("c-bol"), chipVal("c-met"),
 function openCompre(a) {
   const hc = compCat(a), meta = hc && !hc.cerrada ? hc : null, ah = meta ? Math.max(0, ahorroPorCat()[meta.id] || 0) : 0; CP = a;
   $("c-title").textContent = "Compré: " + a.nombre;
-  $("c-h").textContent = `Estimado ${money(N(a.precio))}. Queda como gasto en Compras planeadas.`;
+  $("c-h").textContent = `Estimado: ${money(N(a.precio))}`;
   $("c-precio").value = mVal(a.precio); $("c-bol").innerHTML = bolChips(C.ult.bolsillo); $("c-met").innerHTML = metChips(C.ult.metodo); $("c-fecha").value = today(); $("c-opts").open = false; cOpts();
   $("c-ah-w").classList.toggle("hide", !(ah > 0)); $("c-ah").checked = ah > 0; $("c-ah-t").textContent = `La pagué con lo ahorrado para esto (${money(ah)})`;
   CP._meta = meta; CP._ah = ah; $("c-err").textContent = ""; compraPrev();

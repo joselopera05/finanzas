@@ -1241,3 +1241,4 @@ html[data-theme="dark"] :is(.pill.bad,.av.bad strong,.caja-warn){color:#FF7D80!i
 .ayuda-i svg{width:15px;height:15px;pointer-events:none}
 .ayuda-i::after{content:"";position:absolute;inset:-12px}
 .ayuda-i:hover,.ayuda-i:focus-visible{background:var(--blue);color:#fff}
+.hint:empty{display:none}
