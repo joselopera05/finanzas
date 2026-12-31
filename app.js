@@ -35,7 +35,6 @@ const mesL = m => { const [y, mo] = m.split("-").map(Number); return cap(MESL[mo
 const mesC = m => { const [y, mo] = m.split("-").map(Number); return cap(MES[mo - 1]) + " " + String(y).slice(2); };
 const dayOf = ts => { try { return iso(new Date(ts)); } catch (e) { return ""; } };
 const relD = d => { const k = diffD(today(), d); return k === 0 ? "hoy" : k === 1 ? "mañana" : k === -1 ? "ayer" : k > 1 ? `en ${k} días` : `hace ${-k} días`; };
-try { const t = new Date().toLocaleDateString("es-CO", {weekday:"long", day:"numeric", month:"long"}); $("hoy-fecha").textContent = cap(t); } catch (e) {}
 
 // ---------- configuración ----------
 const bolsillos = () => ["Personal"].concat(C.bolsillos || []);
@@ -1128,7 +1127,7 @@ function csv() {
 
 // ---------- render general ----------
 function render() {
-  document.body.dataset.epoca = C.modo; $("epoca-ico").innerHTML = C.modo === "semestre" ? IC.book : IC.sun; $("epoca-txt").textContent = MODOL[C.modo];
+  document.body.dataset.epoca = C.modo; $("epoca-ico").innerHTML = C.modo === "semestre" ? IC.book : IC.sun; $("epoca-btn").title = "Estoy en " + MODOL[C.modo] + ". Toca para cambiar.";
   $("epoca-btn").setAttribute("aria-label", "Estoy en " + MODOL[C.modo] + ". Toca para cambiar."); renderKstrip(); renderPres(); if (!$("sh-epocas").classList.contains("hide")) renderEpList();
   renderHoy(); renderGastos(); renderIngresos(); renderCompras(); renderAhorro(); renderPanel();
   $("fab").classList.toggle("hide", view === "hoy"); $("inicio").classList.toggle("hide", !store || view !== "hoy" || !vacio()); chipNube(); if (mode === "nube") $("inicio-t").textContent = "Tu cuenta está vacía. Carga tu respaldo una sola vez y aparecerá en todos tus dispositivos, o registra tu primer movimiento.";
@@ -1748,7 +1747,7 @@ $("mp-save").addEventListener("click", async () => { if (!MP || !ready("mp-err")
 
 // ---------- eventos generales ----------
 document.addEventListener("click", async e => {
-  const v = e.target.closest("[data-view]"); if (v && v.closest("nav")) { showView(v.dataset.view); return; }
+  const v = e.target.closest("[data-view]"); if (v && v.closest("nav,.barra")) { showView(v.dataset.view); return; }
   if (e.target.id === "sem-add") { openIngreso(null); const b = $("i-fuente").querySelector(`[data-v="${SEMANAL}"]`); if (b) b.click(); return; }
   if (e.target.closest("[data-dcnew]")) { openDeuda(null); return; }
   if (e.target.closest("[data-fjnew]")) { openFijo(null); return; }
@@ -1816,7 +1815,6 @@ document.addEventListener("click", async e => {
 });
 $("epoca-btn").addEventListener("click", async () => { const nx = C.modo === "semestre" ? "vacaciones" : "semestre";
   if (await ask(`¿Cambiar a ${nx === "semestre" ? "Estudiando" : "Vacaciones"} desde hoy? Se usa el presupuesto de esa época y lo que registres desde hoy cuenta para ella.`)) setModo(nx); });
-$("top-add").addEventListener("click", () => openSheet("sh-nuevo"));
 $("sec-open").addEventListener("click", () => openSheet("sh-secs"));
 $("ahcat-new").addEventListener("click", () => openAhCat(null));
 $("topes-open").addEventListener("click", () => { renderCatEd(); openSheet("sh-topes"); });
@@ -1914,7 +1912,6 @@ $("cp-acc").addEventListener("click", e => { if (e.target.closest("button,a,inpu
 $("cp-acc").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-flip]")) { e.preventDefault(); flipCard(e.target); } });
 $("cp-acc").addEventListener("pointerleave", e => { if (e.pointerType !== "mouse" || !e.target.matches || !e.target.matches("[data-flip]")) return; e.target.classList.remove("unflip", "flipped"); flipSet.delete(e.target.dataset.flip); }, true);
 $("cp-acc").addEventListener("toggle", e => { const d = e.target.closest && e.target.closest("[data-acc]"); if (!d) return; if (d.open) accOpen.add(d.dataset.acc); else accOpen.delete(d.dataset.acc); }, true);
-$("top-sum").addEventListener("click", () => copyText(buildSummary(curM()), "Resumen del mes copiado. Pégaselo a Claude."));
 $("pn-sum").addEventListener("click", () => copyText(buildSummary(), "Resumen copiado. Pégaselo a Claude."));
 $("bk-save").addEventListener("click", respaldar);
 document.querySelectorAll(".bk-file").forEach(i => i.addEventListener("change", e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) cargarRespaldo(f); }));
@@ -1958,10 +1955,6 @@ $("sec-ed").addEventListener("click", async e => { const b = e.target.closest("[
 $("sec-add").addEventListener("click", () => { C.secciones = C.secciones.concat({id:rid("s"), nombre:"Nueva sección", color:PALETA[C.secciones.length % PALETA.length]}); saveConfig(); });
 
 // ---------- Claude analiza tus gastos ----------
-// ---------- instalar como app ----------
-let insEv = null;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); insEv = e; $("top-install").classList.remove("hide"); });
-$("top-install").addEventListener("click", () => { if (insEv) { insEv.prompt(); insEv = null; $("top-install").classList.add("hide"); } });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 render();
