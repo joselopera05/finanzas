@@ -1281,7 +1281,7 @@ function avPie() { if (mode !== "nube" || !fbase) return "";
   if (Notification.permission === "denied") return caja("Los recordatorios están bloqueados. Permite las notificaciones de esta página en los ajustes del dispositivo.");
   if (!robot) return caja("Los recordatorios en tus dispositivos aún no están encendidos.");
   const dias = robot.ultima ? diffD(dayOf(robot.ultima), today()) : 0;
-  return `<div class="av-rec"><span>${recSub ? "Este dispositivo recibe recordatorios: en la mañana si hay algo pendiente y en la noche si no anotaste nada." : "¿Quieres recibir recordatorios en este dispositivo?"}${dias > 2 ? ` <b class="late">El robot no corre desde hace ${dias} días: revísalo en GitHub.</b>` : ""}</span>${recSub ? b("rec-no", "Desactivar", 1) : b("rec-si", "Activar recordatorios")}</div>`; }
+  return `<div class="av-rec"><span>${recSub ? "Este dispositivo recibe recordatorios: durante el día si hay algo pendiente y en la noche si no anotaste nada." : "¿Quieres recibir recordatorios en este dispositivo?"}${dias > 2 ? ` <b class="late">El robot no corre desde hace ${dias} días: revísalo en GitHub.</b>` : ""}</span>${recSub ? b("rec-no", "Desactivar", 1) : b("rec-si", "Activar recordatorios")}</div>`; }
 const recClave = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 async function recId(sub) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sub.endpoint)); return [...new Uint8Array(h)].slice(0, 16).map(x => x.toString(16).padStart(2, "0")).join(""); }
 async function recGuardar(sub) { recRef = fbase.collection("dispositivos").doc(await recId(sub)); recSub = sub; return recRef.set({sub:JSON.stringify(sub), creado:Date.now()}); }

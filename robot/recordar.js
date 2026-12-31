@@ -9,6 +9,16 @@ const webpush = require("web-push");
 const COLS = ["movs","metas","antojos","fijos","cobros","pendientes","caja","deudas"];
 const SITIO = "https://joselopera05.github.io/finanzas/";
 class Aviso extends Error {}
+// que se envia en cada horario del workflow (UTC; Colombia es 5 horas menos). El texto debe ser igual al de recordatorios.yml
+const HORARIOS = {
+  "57 12 * * *":"semanal", //  7:57 a. m.
+  "57 14 * * *":"pago",    //  9:57 a. m.
+  "57 16 * * *":"deuda",   // 11:57 a. m.
+  "27 19 * * *":"cobro",   //  2:27 p. m.
+  "27 21 * * *":"fondo",   //  4:27 p. m.
+  "27 23 * * *":"tope",    //  6:27 p. m.
+  "57 0 * * *":"noche"     //  7:57 p. m.
+};
 
 function calculos() {
   const m = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8").match(/\/\/<calculos>[^\n]*\n([\s\S]*?)\/\/<\/calculos>/);
@@ -40,7 +50,9 @@ async function firma(db) {
 }
 async function main() {
   const manual = process.env.GITHUB_EVENT_NAME === "workflow_dispatch";
-  const noche = process.env.HORARIO === "57 0 * * *", esEjemplo = manual && process.env.EJEMPLO === "true";
+  const turno = manual ? "" : HORARIOS[process.env.HORARIO];
+  if (!manual && !turno) throw new Aviso("Este horario no esta en la lista HORARIOS.");
+  const noche = turno === "noche", esEjemplo = manual && process.env.EJEMPLO === "true";
   if (noche && new Date().getHours() < 12) { console.log("El aviso de la noche llego despues de medianoche: se omite."); return; }
   const db = getFirestore(conectar()), k = await firma(db), revisar = calculos();
   const usuarios = await db.collection("usuarios").listDocuments();
@@ -53,12 +65,12 @@ async function main() {
     let datos = {};
     if (esEjemplo) datos = ejemplo();
     else await Promise.all(COLS.map(async c => { datos[c] = (await u.collection(c).get()).docs.map(d => ({...d.data(), id:d.id})); }));
-    const hoy = revisar(datos, (await u.get()).data()), msgs = noche ? (hoy.anoto ? [] : [NOCHE]) : mensajes(hoy.avisos);
+    const hoy = revisar(datos, (await u.get()).data()), msgs = noche ? (hoy.anoto ? [] : [NOCHE]) : mensajes(hoy.avisos.filter(a => !turno || a.tipo === turno));
     if (esEjemplo) msgs.unshift(NOCHE);
     if (!msgs.length && manual) msgs.push({titulo:"RECORDATORIO DE PRUEBA", texto:"Todo funciona. No tienes nada pendiente."});
     if (!msgs.length) continue;
     for (const d of disp) {
-      try { const sub = JSON.parse(d.data().sub); for (const m of msgs) await webpush.sendNotification(sub, JSON.stringify(m), {vapidDetails:{subject:SITIO, ...k}, TTL:noche ? 10800 : 43200, urgency:"high", timeout:20000}); enviados++; }
+      try { const sub = JSON.parse(d.data().sub); for (const m of msgs) await webpush.sendNotification(sub, JSON.stringify(m), {vapidDetails:{subject:SITIO, ...k}, TTL:10800, urgency:"high", timeout:20000}); enviados++; }
       catch (e) { if (e.statusCode === 404 || e.statusCode === 410) { await d.ref.delete(); caducados++; } else { fallos++; console.log("Un envio fallo. Codigo:", e.statusCode || "sin respuesta"); } }
     }
   }
@@ -67,4 +79,4 @@ async function main() {
   if (fallos && !enviados) throw new Aviso("No se pudo enviar a ningun dispositivo.");
 }
 if (require.main === module) main().then(() => process.exit(0), e => { console.error(e instanceof Aviso ? e.message : "Error al conectar con Firebase. Codigo: " + (e && e.code || "desconocido")); process.exit(1); });
-module.exports = {calculos, mensajes, ejemplo};
+module.exports = {HORARIOS, calculos, mensajes, ejemplo};
