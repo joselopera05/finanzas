@@ -1273,7 +1273,7 @@ async function recActivar(btn) { btn.disabled = true;
     const reg = await navigator.serviceWorker.ready, viejo = await reg.pushManager.getSubscription(); if (viejo) await viejo.unsubscribe();
     const sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:recClave(robot.clave)});
     try { await recGuardar(sub); } catch (e) { recSub = null; await sub.unsubscribe().catch(() => {}); throw e; }
-    reg.showNotification("Recordatorios activados", {body:"Te avisaré cada mañana si hay algo pendiente.", icon:"icon-192.png", tag:"finanzas"}).catch(() => {});
+    reg.showNotification("Recordatorios activados", {body:"Te avisaré cada mañana si hay algo pendiente.", icon:"icon-192.png"}).catch(() => {});
     toast("Recordatorios activados en este dispositivo.");
   } catch (e) { toast("No se pudieron activar. Revisa tu conexión e inténtalo de nuevo."); }
   finally { btn.disabled = false; renderHoy(); } }

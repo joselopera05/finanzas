@@ -38,7 +38,7 @@ async function main() {
   const db = getFirestore(conectar()), k = await firma(db), revisar = calculos();
   const usuarios = await db.collection("usuarios").listDocuments();
   if (!usuarios.length) throw new Aviso("Todavia no hay registros. Guarda algo en la pagina y vuelve a ejecutarme.");
-  let dispositivos = 0, enviados = 0, fallos = 0;
+  let dispositivos = 0, enviados = 0, fallos = 0, caducados = 0;
   for (const u of usuarios) {
     await u.collection("robot").doc("estado").set({clave:k.publicKey, ultima:Date.now()});
     const disp = (await u.collection("dispositivos").get()).docs; dispositivos += disp.length;
@@ -49,11 +49,11 @@ async function main() {
     if (!msg) continue;
     for (const d of disp) {
       try { await webpush.sendNotification(JSON.parse(d.data().sub), JSON.stringify(msg), {vapidDetails:{subject:SITIO, ...k}, TTL:43200, urgency:"high", timeout:20000}); enviados++; }
-      catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await d.ref.delete(); else { fallos++; console.log("Un envio fallo. Codigo:", e.statusCode || "sin respuesta"); } }
+      catch (e) { if (e.statusCode === 404 || e.statusCode === 410) { await d.ref.delete(); caducados++; } else { fallos++; console.log("Un envio fallo. Codigo:", e.statusCode || "sin respuesta"); } }
     }
   }
   if (!dispositivos) console.log("Robot listo. Ahora activa los recordatorios en cada dispositivo, desde la campana.");
-  else console.log("Revision terminada.");
+  else console.log(`Revision terminada. Dispositivos: ${dispositivos}. Aceptados: ${enviados}. Caducados: ${caducados}. Fallidos: ${fallos}.`);
   if (fallos && !enviados) throw new Aviso("No se pudo enviar a ningun dispositivo.");
 }
 if (require.main === module) main().then(() => process.exit(0), e => { console.error(e instanceof Aviso ? e.message : "Error al conectar con Firebase. Codigo: " + (e && e.code || "desconocido")); process.exit(1); });
