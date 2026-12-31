@@ -1144,7 +1144,7 @@ body.sin-sesion #login{display:block}body.sin-sesion>.barra,body.espera>.barra,b
 
 /* ===== barra superior ===== */
 .barra{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 28px;background:var(--surface);border-bottom:1px solid var(--line)}
-.barra-logo{width:42px;height:42px;flex:none;border:0;border-radius:12px;background:var(--p-blue);color:var(--blue);display:grid;place-items:center;padding:0}
+.barra-logo{width:42px;height:42px;flex:none;border:0;border-radius:12px;background:linear-gradient(180deg,#1E8F57,#0B5533);color:#fff;display:grid;place-items:center;padding:0}
 .barra-logo svg{width:24px;height:24px}
 .menu{margin-left:auto;display:flex;gap:4px;min-width:0}
 .menu button{border:0;background:none;padding:0 12px;min-height:44px;font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap;border-radius:8px;position:relative;transition:color .15s ease-out}
