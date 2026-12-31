@@ -1309,17 +1309,14 @@ html[data-theme="dark"] :is(.pill.bad,.av.bad strong,.caja-warn){color:#FF7D80!i
 @media (max-width:400px){#view-hoy .trio .kpi{padding:10px 9px}#view-hoy .trio .kpi .lab{font-size:9.5px;letter-spacing:0;gap:4px}}
 :is(#ah-kpis,#cp-kpis) .sub{display:none}:is(#ah-kpis,#cp-kpis) .kpi{min-height:0;gap:8px}
 @media (max-width:380px){:is(#ah-kpis,#cp-kpis) .kpi{padding:12px 9px}:is(#ah-kpis,#cp-kpis) .val{font-size:13.5px}}
-/* barra de abajo: solo iconos; la pestana abierta muestra su nombre */
+/* barra de abajo: solo iconos; la pestana abierta va en azul */
 @media (max-width:859px){
-  nav.tabs-bottom{display:flex;justify-content:space-between;align-items:center;gap:2px;padding-left:10px;padding-right:10px}
-  nav.tabs-bottom button{flex:1 1 0;min-width:0;flex-direction:row;justify-content:center;gap:0;padding:0;min-height:44px;border-radius:999px;font-size:13px;font-weight:600;transition:flex-grow .3s var(--ease),background .2s,color .2s}
-  nav.tabs-bottom .ico{width:26px;height:26px;flex:none}nav.tabs-bottom button svg{width:24px;height:24px}
-  nav.tabs-bottom b{display:grid;grid-template-columns:0fr;font-weight:600;white-space:nowrap;opacity:0;transition:grid-template-columns .3s var(--ease),opacity .2s}
-  nav.tabs-bottom b span{overflow:hidden;min-width:0}
-  nav.tabs-bottom button[aria-selected="true"]{flex:0 0 auto;padding:0 14px 0 11px;background:var(--accent-soft)}
-  nav.tabs-bottom button[aria-selected="true"] b{grid-template-columns:1fr;margin-left:6px;opacity:1}
+  nav.tabs-bottom{display:flex;align-items:center;gap:0;padding-left:8px;padding-right:8px}
+  nav.tabs-bottom button{flex:1 1 0;min-width:0;min-height:46px;padding:0;justify-content:center}
+  nav.tabs-bottom .ico{width:44px;height:38px;border-radius:999px;transition:background .2s,color .2s}
+  nav.tabs-bottom button svg{width:24px;height:24px}
+  nav.tabs-bottom button[aria-selected="true"] .ico{background:var(--accent-soft)!important}
 }
-@media (max-width:374px){nav.tabs-bottom{padding-left:6px;padding-right:6px}nav.tabs-bottom button{font-size:12px}nav.tabs-bottom button svg{width:21px;height:21px}nav.tabs-bottom .ico{width:22px}nav.tabs-bottom button[aria-selected="true"]{padding:0 10px 0 8px}nav.tabs-bottom button[aria-selected="true"] b{margin-left:4px}}
 .pres-m{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--fill);color:var(--k-epoca,#FF8D28)}.pres-m svg{width:18px;height:18px}body[data-epoca="semestre"] .pres-m{color:var(--blue)}
 .fc-badge.nd{background:#D70015!important}.fc-badge.qr{background:#0066D6!important}.fc-badge.sv{top:auto!important;bottom:8px}
 @media (prefers-reduced-transparency:reduce){.fc-badge:is(.nd,.qr){color:#fff!important}}
