@@ -1280,3 +1280,30 @@ html[data-theme="dark"] :is(.pill.bad,.av.bad strong,.caja-warn){color:#FF7D80!i
 .gm-t{flex-wrap:nowrap}.gm-t h2{min-width:0}.gm-t select{width:180px;flex:none}
 .gm-f{margin-top:8px}.gm-f:empty{display:none}
 @media (max-width:859px){.gm-t select{width:136px}}
+/* Hoy: saldo grande y graficas pequenas de ingresos y gastos */
+#view-hoy .kstrip{grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-hoy .ks.saldo{grid-column:1/-1;padding:16px 18px;gap:14px;border-radius:20px}
+#view-hoy .saldo .lab{font-size:14px;gap:8px}#view-hoy .saldo .lab i{width:28px;height:28px}#view-hoy .saldo .lab i svg{width:16px;height:16px}
+#view-hoy .saldo .val{font-size:38px;line-height:44px;margin-top:6px}
+#view-hoy .saldo .foot{font-size:13px;margin-top:4px}#view-hoy .saldo .dl{font-size:13px}
+.sd-u{min-width:0}.sd-t{display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:18px;color:var(--muted);margin-bottom:6px}.sd-t b{color:var(--ink);font-weight:600}
+#view-hoy .ks.mini{--kc:var(--red);font:inherit;color:var(--ink);text-align:left;cursor:pointer;padding:12px 12px 14px;border-radius:18px;justify-content:flex-start;width:100%}
+#view-hoy .ks.mini.ingreso{--kc:var(--green)}
+#view-hoy .mini .val{font-size:20px}
+.ks.mini:active{transform:scale(.98)!important}
+.mini-g{position:relative;height:76px;margin-top:auto;padding-top:0;color:var(--kc);animation:miniG .9s var(--ease)}
+.mini-g svg{display:block;width:100%;height:100%;overflow:visible}
+.mini-g path{vector-effect:non-scaling-stroke}.mini-g rect{fill:currentColor;opacity:.42}
+.mini-g .mb{stroke:var(--line);stroke-width:1}.mini-g .ma{fill:none;stroke:var(--gray);stroke-width:1.5;stroke-dasharray:2 4;stroke-linecap:round}
+.mini-g .ml{fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.mini-g i{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px var(--surface)}
+@keyframes miniG{from{clip-path:inset(-8px 100% -8px -8px)}to{clip-path:inset(-8px -8px -8px -8px)}}
+@media (prefers-reduced-motion:reduce){.mini-g{animation:none}}
+@media (min-width:860px){
+  #view-hoy .kstrip{gap:16px}
+  #view-hoy .ks.saldo{flex-direction:row;align-items:center;justify-content:space-between;gap:48px;padding:22px 24px}
+  #view-hoy .saldo .val{font-size:46px;line-height:52px}.sd-u{flex:1;max-width:520px}
+  #view-hoy .ks.mini{padding:18px 20px 20px;border-radius:20px}#view-hoy .mini .lab{font-size:14px}#view-hoy .mini .val{font-size:26px}#view-hoy .mini .foot{font-size:12.5px}
+  .mini-g{height:112px;margin-top:10px}
+}
+@media (max-width:400px){#view-hoy .trio .kpi{padding:10px 9px}#view-hoy .trio .kpi .lab{font-size:9.5px;letter-spacing:0;gap:4px}}

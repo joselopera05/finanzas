@@ -12,8 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script src="tema.js?v=26"></script>
-<link rel="stylesheet" href="styles.css?v=26">
+<script src="tema.js?v=27"></script>
+<link rel="stylesheet" href="styles.css?v=27">
 </head>
 <body data-view="hoy">
 <main id="login" class="card"><h1>Finanzas</h1>
@@ -68,6 +68,7 @@
         <div class="caja-s" id="cj-ef-s"></div>
         <div class="caja-a"><button class="ico btn" type="button" data-caja="consignar" aria-label="Consignar" title="Consignar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="11.5" width="19" height="10" rx="2"/><circle cx="12" cy="16.5" r="1.8"/><path d="M12 8.5v-6M9 5.2l3-3 3 3"/></svg></button><button class="ico btn ghost" type="button" data-caja="ajuste-ef" aria-label="Ajustar saldo en efectivo" title="Ajustar saldo en efectivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.08l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.09 14H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.18-2.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 2.82 1.18l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.91 10H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
       </div>
+      <div class="trio s12"><div id="hoy-kpis" style="display:contents"></div><div class="kpi racha-k" id="hoy-rachas"></div></div>
       <div class="card s4 dc-card debo">
         <div class="h-row"><h2>Deudas</h2><button class="ico btn small" type="button" data-dcnew="deuda" aria-label="Agregar deuda" title="Agregar deuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <div class="dc-h"><span class="l">Debes</span><b id="dc-debo"></b></div><div id="dc-debo-l"></div>
@@ -83,23 +84,22 @@
         <div class="dc-h"><span class="l">Pendiente</span><b id="dc-mens"></b></div><div id="dc-mens-l"></div>
         <button class="linkbtn" type="button" data-goview="gastos">Ver todos</button>
       </div>
-      <div class="card s12 sem-card">
+      <div class="card s6 sem-card">
         <div class="h-row"><h2>Plata semanal</h2><span class="muted" style="font-size:13px" id="sem-rg"></span></div>
         <div id="sem-body"></div>
         <details class="fold sem-fold hide" id="sem-fold"><summary id="sem-fold-s">Ver gastos de la semana</summary><div class="list" id="sem-list"></div></details>
       </div>
-      <div class="card s12 hide" id="cj-card">
-        <div class="h-row"><h2>Retiros, consignaciones y ajustes</h2><span class="muted" style="font-size:13px" id="cj-n"></span></div>
-        <div id="cj-list" style="margin-top:6px"></div>
-      </div>
-      <div class="trio s12"><div id="hoy-kpis" style="display:contents"></div><div class="kpi racha-k" id="hoy-rachas"></div></div>
-      <div class="card s12">
-        <div class="h-row"><h2>Pendientes</h2><button class="ico badge" type="button" data-new="pendiente" aria-label="Agregar pendiente" title="Agregar pendiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="card s6">
+        <div class="h-row"><h2>Pendientes</h2><button class="ico btn small" type="button" data-new="pendiente" aria-label="Agregar pendiente" title="Agregar pendiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <div id="pend-list" style="margin-top:6px"></div>
       </div>
       <div class="card s12" id="hoy-todo-card">
         <h2>Para no olvidar</h2>
         <div id="hoy-todo" style="margin-top:4px"></div>
+      </div>
+      <div class="card s12 hide" id="cj-card">
+        <div class="h-row"><h2>Retiros, consignaciones y ajustes</h2><span class="muted" style="font-size:13px" id="cj-n"></span></div>
+        <div id="cj-list" style="margin-top:6px"></div>
       </div>
       <div class="avisos s12" id="hoy-avisos"></div>
       <div class="card s12">
@@ -639,8 +639,8 @@
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-auth-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
-<script src="config.js?v=26"></script>
-<script src="app.js?v=26"></script>
+<script src="config.js?v=27"></script>
+<script src="app.js?v=27"></script>
 
 </body>
 </html>

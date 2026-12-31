@@ -568,28 +568,27 @@ function byDayHTML(list, sumTipo) {
 }
 
 // ---------- INDICADORES SUPERIORES ----------
-function sparkSVG(vals, color) { const n = vals.length; if (n < 2 || !vals.some(v => v)) return "";
-  const mx = Math.max(...vals), mn = Math.min(0, ...vals), W = 84, H = 30, rg = (mx - mn) || 1;
-  const pts = vals.map((v, i) => [i / (n - 1) * W, H - 3 - (v - mn) / rg * (H - 6)]);
-  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(""), gid = "sp" + Math.random().toString(36).slice(2, 7);
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".25"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${W} ${H}L0 ${H}Z" fill="url(#${gid})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pts[n - 1][0]}" cy="${pts[n - 1][1]}" r="2.5" fill="${color}"/></svg>`; }
+// grafica pequena de Hoy, solo para mirar: la linea del mes, el mes pasado punteado y las barras por dia
+function miniSVG(tipo) { const d = finDatos(tipo, "mes", curM(), ""), W = 300, H = 100, yb = 100, y0 = 74, cw = W / d.n, X = i => (i + .5) * cw;
+  const mx = Math.max(d.ac[d.hasta], d.hayAnt ? d.aa[d.n - 1] : 0) || 1, Y = v => y0 - v / mx * (y0 - 6), bm = Math.max(...d.dia, 1);
+  const pt = d.ac.slice(0, d.hasta + 1).map((v, i) => [X(i), Y(v)]); if (pt.length === 1) pt.unshift([0, y0]);
+  const ln = smoothPath(pt), id = "mini-" + tipo, u = pt[pt.length - 1];
+  return `<div class="mini-g"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+    <path class="mb" d="M0 ${y0}H${W}"/>${d.dia.map((v, i) => v ? `<rect x="${i * cw + cw * .15}" y="${yb - Math.max(2, v / bm * 20)}" width="${cw * .7}" height="${Math.max(2, v / bm * 20)}"/>` : "").join("")}
+    ${d.hayAnt ? `<path class="ma" d="${smoothPath(d.aa.map((v, i) => [X(i), Y(v)]))}"/>` : ""}<path d="${ln}L${u[0]} ${y0}L${pt[0][0]} ${y0}Z" fill="url(#${id})"/><path class="ml" d="${ln}"/></svg><i style="left:${u[0] / W * 100}%;top:${u[1]}%"></i></div>`; }
+let ksHTML = "";
 function renderKstrip() {
   const cm = curM(), pm = addM(cm, -1), day = parse(today()).getDate();
   const t = tot(movsMes(cm)), p = tot(movsMes(pm).filter(x => parse(x.fecha).getDate() <= day));
-  const hist = []; for (let k = 5; k >= 0; k--) hist.push(tot(movsMes(addM(cm, -k))));
-  const rate = t.ingA ? t.ahoN / t.ingA * 100 : null, prate = p.ingA ? p.ahoN / p.ingA * 100 : null;
-  const pct = (a, b, inv) => { if (!b) return `<span class="dl n">${a ? "Nuevo" : "—"}</span><span class="fs">sin datos del mes pasado</span>`;
+  const pct = (a, b, inv) => { if (!b) return "";
     const d = (a - b) / Math.abs(b) * 100, up = d >= 0, cls = Math.abs(d) < 0.5 ? "n" : (inv ? !up : up) ? "up" : "down";
-    return `<span class="dl ${cls}">${up ? "▲" : "▼"} ${Math.abs(Math.round(d))}%</span><span title="Comparado con el mes pasado hasta este mismo día">vs. mes pasado</span>`; };
-  const pts = (a, b) => { if (a == null || b == null) return `<span class="dl n">—</span><span>fondo ${fondoPct()}%</span>`;
-    const d = a - b, cls = Math.abs(d) < 0.5 ? "n" : d > 0 ? "up" : "down";
-    return `<span class="dl ${cls}">${d >= 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(1).replace(".", ",")} pts</span><span>fondo ${fondoPct()}%</span>`; };
-  const card = (ic, color, lab, val, foot, spark, neg) => `<div class="ks" style="--kc:${color}"><div class="lab"><i>${ic}</i>${lab}</div><div class="val${neg ? " neg" : ""}">${val}</div><div class="foot">${foot}</div>${spark}</div>`;
-  $("kstrip").innerHTML =
-    card(IC.wallet, "#0088FF", "Saldo del mes", money(t.disp), pct(t.disp, p.disp), sparkSVG(hist.map(x => x.disp), "#0088FF"), t.disp < 0) +
-    card(IC.up, "#34C759", "Ingresos", money(t.ing), pct(t.ing, p.ing), sparkSVG(hist.map(x => x.ing), "#34C759")) +
-    card(IC.down, "#FF383C", "Gastos", money(t.gas), pct(t.gas, p.gas, true), sparkSVG(hist.map(x => x.gas), "#FF383C")) +
-    card(IC.pct, "#6155F5", "Tasa de ahorro", rate == null ? "—" : Math.round(rate) + "%", pts(rate, prate), sparkSVG(hist.map(x => x.ingA ? x.ahoN / x.ingA * 100 : 0), "#6155F5"));
+    return `<div class="foot"><span class="dl ${cls}">${up ? "▲" : "▼"} ${Math.abs(Math.round(d))}%</span><span>Vs. mes pasado</span></div>`; };
+  const cab = (ic, lab) => `<div class="lab"><i>${ic}</i>${lab}</div>`, uso = t.ing ? Math.round(t.gas / t.ing * 100) : 0;
+  const mini = (tipo, v, ic, lab, val, foot) => `<button type="button" class="ks mini ${tipo}" data-goview="${v}">${cab(ic, lab)}<div class="val">${val}</div>${foot}${miniSVG(tipo)}</button>`;
+  const html = `<div class="ks saldo" style="--kc:var(--blue)"><div class="sd-i">${cab(IC.wallet, "Saldo del mes")}<div class="val${t.disp < 0 ? " neg" : ""}">${money(t.disp)}</div>${pct(t.disp, p.disp)}</div>
+      ${t.ing ? `<div class="sd-u"><div class="sd-t"><span>Gastaste</span><b>${uso}% de lo que te entró</b></div><div class="progress"><i style="width:${Math.min(100, uso)}%;background:var(--${uso > 100 ? "red" : "blue"})"></i></div></div>` : ""}</div>`
+    + mini("ingreso", "ingresos", IC.up, "Ingresos", money(t.ing), pct(t.ing, p.ing)) + mini("gasto", "gastos", IC.down, "Gastos", money(t.gas), pct(t.gas, p.gas, true));
+  if (html !== ksHTML) $("kstrip").innerHTML = ksHTML = html; // sin cambios no se repite la animacion
 }
 
 // ---------- HOY ----------
