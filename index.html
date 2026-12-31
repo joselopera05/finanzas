@@ -12,8 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=44">
 <link rel="apple-touch-icon" href="icon-180.png?v=44">
-<script src="tema.js?v=58"></script>
-<link rel="stylesheet" href="styles.css?v=58">
+<script src="tema.js?v=59"></script>
+<link rel="stylesheet" href="styles.css?v=59">
 </head>
 <body data-view="hoy">
 <main id="login" class="card"><h1>Finanzas</h1>
@@ -70,17 +70,17 @@
       </div>
       <div class="trio s12"><div id="hoy-kpis" style="display:contents"></div></div>
       <div class="card s4 dc-card debo">
-        <div class="h-row"><h2>Deudas</h2><button class="ico btn small" type="button" data-dcnew="deuda" aria-label="Agregar deuda" title="Agregar deuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="h-row"><h2>Deudas</h2><button class="ico btn small mas" type="button" data-dcnew="deuda" aria-label="Agregar deuda" title="Agregar deuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <div class="dc-h"><b id="dc-debo"></b></div><div id="dc-debo-l"></div>
         <button class="linkbtn" type="button" data-goview="gastos">Ver todas</button>
       </div>
       <div class="card s4 dc-card meDeben">
-        <div class="h-row"><h2>Por cobrar</h2><button class="ico btn small" type="button" data-new="cobro" aria-label="Agregar cuenta por cobrar" title="Agregar cuenta por cobrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="h-row"><h2>Por cobrar</h2><button class="ico btn small mas" type="button" data-new="cobro" aria-label="Agregar cuenta por cobrar" title="Agregar cuenta por cobrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <div class="dc-h"><b id="dc-deben"></b></div><div id="dc-deben-l"></div>
         <button class="linkbtn" type="button" data-goview="ingresos">Ver todas</button>
       </div>
       <div class="card s4 dc-card mens">
-        <div class="h-row"><h2>Pagos mensuales</h2><button class="ico btn small" type="button" data-fjnew aria-label="Agregar pago mensual" title="Agregar pago mensual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="h-row"><h2>Pagos mensuales</h2><button class="ico btn small mas" type="button" data-fjnew aria-label="Agregar pago mensual" title="Agregar pago mensual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <div class="dc-h"><b id="dc-mens"></b></div><div id="dc-mens-l"></div>
         <button class="linkbtn" type="button" data-goview="gastos">Ver todos</button>
       </div>
@@ -90,7 +90,7 @@
         <details class="fold sem-fold hide" id="sem-fold"><summary id="sem-fold-s">Ver gastos de la semana</summary><div class="list" id="sem-list"></div></details>
       </div>
       <div class="card s6">
-        <div class="h-row"><h2>Pendientes</h2><button class="ico btn small" type="button" data-new="pendiente" aria-label="Agregar pendiente" title="Agregar pendiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="h-row"><h2>Pendientes</h2><button class="ico btn small mas" type="button" data-new="pendiente" aria-label="Agregar pendiente" title="Agregar pendiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <div id="pend-list" style="margin-top:6px"></div>
       </div>
       <div class="card s12" id="hoy-todo-card">
@@ -115,7 +115,7 @@
     <div class="bento">
       <div class="card s12 fin gas" id="g-fin">
         <div class="fin-h"><div class="fin-i"><div class="fin-t"></div><div class="fin-v"></div><div class="fin-d"><span class="fin-c dl"></span><span class="fin-s"></span></div></div>
-          <div class="fin-a"><select class="inp sm" id="g-mes" aria-label="Mes"></select><div class="seg fin-r" role="group" aria-label="Período"><button type="button" data-r="sem" aria-pressed="false">7 días</button><button type="button" data-r="mes" aria-pressed="true">Mes</button><button type="button" data-r="ano" aria-pressed="false">Año</button></div><button class="ico btn small" type="button" data-new="gasto" aria-label="Registrar gasto" title="Registrar gasto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
+          <div class="fin-a"><select class="inp sm" id="g-mes" aria-label="Mes"></select><div class="seg fin-r" role="group" aria-label="Período"><button type="button" data-r="sem" aria-pressed="false">7 días</button><button type="button" data-r="mes" aria-pressed="true">Mes</button><button type="button" data-r="ano" aria-pressed="false">Año</button></div><button class="ico btn small mas" type="button" data-new="gasto" aria-label="Registrar gasto" title="Registrar gasto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
         <div class="fin-g"><svg role="img" tabindex="0"></svg></div>
         <div class="fin-l"><span><i></i><span class="l1"></span></span><span><i class="p"></i><span class="l2"></span></span></div>
       </div>
@@ -130,12 +130,12 @@
         <div id="g-list" style="margin-top:6px"></div></div>
       </div>
       <div class="card s6">
-        <div class="h-row"><h2>Pagos mensuales</h2><button class="ico btn small" type="button" id="fijo-add" aria-label="Agregar pago mensual" title="Agregar pago mensual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="h-row"><h2>Pagos mensuales</h2><button class="ico btn small mas" type="button" id="fijo-add" aria-label="Agregar pago mensual" title="Agregar pago mensual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <div id="fijos-tot" class="muted" style="font-size:13px;font-weight:600;margin-top:10px"></div>
         <div class="list" id="fijos-list"></div>
       </div>
       <div class="card s6 deudas-card">
-        <div class="h-row"><h2>Deudas</h2><button class="ico btn small" type="button" id="deuda-add" aria-label="Agregar deuda" title="Agregar deuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="h-row"><h2>Deudas</h2><button class="ico btn small mas" type="button" id="deuda-add" aria-label="Agregar deuda" title="Agregar deuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <div id="deudas-tot" class="deudas-tot"></div>
         <div class="deudas-grid" id="deudas-list"></div>
         <details class="fold hide" style="margin-top:14px" id="deudas-fold"><summary style="font-size:15px">Ya pagadas</summary><div class="list" id="deudas-pagadas"></div></details>
@@ -148,7 +148,7 @@
     <div class="bento">
       <div class="card s12 fin ing" id="i-fin">
         <div class="fin-h"><div class="fin-i"><div class="fin-t"></div><div class="fin-v"></div><div class="fin-d"><span class="fin-c dl"></span><span class="fin-s"></span></div></div>
-          <div class="fin-a"><select class="inp sm" id="i-mes" aria-label="Mes"></select><div class="seg fin-r" role="group" aria-label="Período"><button type="button" data-r="sem" aria-pressed="false">7 días</button><button type="button" data-r="mes" aria-pressed="true">Mes</button><button type="button" data-r="ano" aria-pressed="false">Año</button></div><button class="ico btn small" type="button" data-new="ingreso" aria-label="Registrar ingreso" title="Registrar ingreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
+          <div class="fin-a"><select class="inp sm" id="i-mes" aria-label="Mes"></select><div class="seg fin-r" role="group" aria-label="Período"><button type="button" data-r="sem" aria-pressed="false">7 días</button><button type="button" data-r="mes" aria-pressed="true">Mes</button><button type="button" data-r="ano" aria-pressed="false">Año</button></div><button class="ico btn small mas" type="button" data-new="ingreso" aria-label="Registrar ingreso" title="Registrar ingreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
         <div class="fin-g"><svg role="img" tabindex="0"></svg></div>
         <div class="fin-l"><span><i></i><span class="l1"></span></span><span><i class="p"></i><span class="l2"></span></span></div>
       </div>
@@ -161,7 +161,7 @@
         <div id="i-v-mov" class="hide"><div id="i-list" style="margin-top:6px"></div></div>
       </div>
       <div class="card s4">
-        <div class="h-row"><h2>Por cobrar</h2><button class="ico btn small" type="button" data-new="cobro" aria-label="Agregar cuenta por cobrar" title="Agregar cuenta por cobrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="h-row"><h2>Por cobrar</h2><button class="ico btn small mas" type="button" data-new="cobro" aria-label="Agregar cuenta por cobrar" title="Agregar cuenta por cobrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <div id="cobros-tot" style="font-size:13.5px;font-weight:600;margin-top:10px"></div>
         <div class="list" id="cobros-list"></div>
         <details class="fold" style="margin-top:14px" id="cobrados-fold"><summary style="font-size:15px">Ya cobradas</summary><div class="list" id="cobrados-list"></div></details>
@@ -296,7 +296,7 @@
           <div class="fd-lab"><span>Mi semana cierra el</span><b id="fd-dia-t"></b></div>
           <div class="fd-days" id="fd-dia" role="radiogroup" aria-label="Día en que cierra la semana"></div>
         </div>
-        <div class="fd-lab fd-cat"><span>Nueva categoría</span><button class="ico btn ghost small" type="button" id="ahcat-new" aria-label="Nueva categoría de ahorro" title="Nueva categoría de ahorro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="fd-lab fd-cat"><span>Nueva categoría</span><button class="ico btn ghost small mas" type="button" id="ahcat-new" aria-label="Nueva categoría de ahorro" title="Nueva categoría de ahorro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <div class="actions"><button class="btn small" type="button" data-close>Listo</button></div>
   </div>
 </div>
@@ -304,7 +304,7 @@
   <div class="card sheet-in">
     <div class="sh-head"><h2 id="secs-title">Secciones</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
     <div id="sec-ed" style="margin-top:6px"></div>
-    <div class="actions"><button class="ico btn ghost small" type="button" id="sec-add" aria-label="Agregar sección" title="Agregar sección"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn small" type="button" data-close>Listo</button></div>
+    <div class="actions"><button class="ico btn ghost small mas" type="button" id="sec-add" aria-label="Agregar sección" title="Agregar sección"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn small" type="button" data-close>Listo</button></div>
   </div>
 </div>
 
@@ -344,7 +344,7 @@
 <div class="sheet hide" id="sh-topes" role="dialog" aria-modal="true" aria-labelledby="tp-title">
   <div class="card sheet-in wide">
     <div class="sh-head"><h2 id="tp-title">Topes por categoría</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
-    <div class="tp-top"><div class="seg" id="tp-modo" role="group" aria-label="Época"><button type="button" data-v="vacaciones" aria-pressed="true">Vacaciones</button><button type="button" data-v="semestre" aria-pressed="false">Estudiando</button></div><button class="ico btn small" type="button" id="cat-add" aria-label="Agregar categoría" title="Agregar categoría"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="tp-top"><div class="seg" id="tp-modo" role="group" aria-label="Época"><button type="button" data-v="vacaciones" aria-pressed="true">Vacaciones</button><button type="button" data-v="semestre" aria-pressed="false">Estudiando</button></div><button class="ico btn small mas" type="button" id="cat-add" aria-label="Agregar categoría" title="Agregar categoría"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <div class="tp-sum"><span id="tp-total-l"></span><b id="tp-total"></b></div>
     <div id="cat-ed"></div>
     <button class="linkbtn" type="button" id="tp-copiar"></button>
@@ -635,8 +635,8 @@
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-auth-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
-<script src="config.js?v=58"></script>
-<script src="app.js?v=58"></script>
+<script src="config.js?v=59"></script>
+<script src="app.js?v=59"></script>
 
 </body>
 </html>

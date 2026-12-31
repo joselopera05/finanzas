@@ -994,7 +994,7 @@ function compCard(a) {
       </dl>
       ${open ? `<div class="fbar"><div class="top" style="font-size:12px"><span>Ahorrado ${money(v)}</span><span>${Math.round(pct)}%</span></div><div class="progress"><i style="width:${pct}%;background:${esc(hc.color)}"></i></div></div>` : ""}
       ${a.nota ? `<p class="fc-note">${esc(a.nota)}</p>` : ""}
-      <div class="fc-acts"><button class="btn small" type="button" data-compre="${esc(a.id)}">Lo compré</button>${open ? `<button class="ico btn small ghost" type="button" data-ahcat="${esc(hc.id)}" aria-label="Ahorrar para esto" title="Ahorrar para esto">${MAS}</button>` : `<button class="btn small ghost" type="button" data-ahorrar="${esc(a.id)}">Ahorrar para esto</button>`}<button class="btn small ghost" type="button" data-editcomp="${esc(a.id)}">Editar</button><button class="btn small danger" type="button" data-noquiero="${esc(a.id)}">Ya no la quiero</button></div>
+      <div class="fc-acts"><button class="btn small" type="button" data-compre="${esc(a.id)}">Lo compré</button>${open ? `<button class="ico btn small ghost mas" type="button" data-ahcat="${esc(hc.id)}" aria-label="Ahorrar para esto" title="Ahorrar para esto">${MAS}</button>` : `<button class="btn small ghost" type="button" data-ahorrar="${esc(a.id)}">Ahorrar para esto</button>`}<button class="btn small ghost" type="button" data-editcomp="${esc(a.id)}">Editar</button><button class="btn small danger" type="button" data-noquiero="${esc(a.id)}">Ya no la quiero</button></div>
     </div>
   </div></div>`;
 }
@@ -1003,7 +1003,7 @@ function compRow(a) {
   return `<div class="it"><button type="button" class="nm" data-editcomp="${esc(a.id)}">${esc(a.nombre)}</button><span class="pr">${money(N(a.precio))}</span>
     <div class="mt"><span class="pill ${PRIOR[prio(a)]}">${prio(a)}</span>${a.plazo ? `<span class="pill ${PLAZO_C[a.plazo]}">${PLAZO[a.plazo]}</span>` : ""}<span>${a.fechaDeseada ? "Para el " + esc(fDL(a.fechaDeseada)) : "Anotada el " + esc(fDL(dayOf(a.creado || Date.now())))}</span>${a.nota ? `<span>· ${esc(a.nota)}</span>` : ""}</div>
     ${open ? `<div class="fbar"><div class="top" style="font-size:12.5px"><span>Ahorrado ${money(v)} de ${money(o)}</span><span>${Math.round(pct)}%</span></div><div class="progress"><i style="width:${pct}%;background:${esc(hc.color)}"></i></div></div>` : ""}
-    <div class="ac"><button class="btn small" type="button" data-compre="${esc(a.id)}">Lo compré</button>${open ? `<button class="ico btn small ghost" type="button" data-ahcat="${esc(hc.id)}" aria-label="Ahorrar para esto" title="Ahorrar para esto">${MAS}</button>` : `<button class="btn small ghost" type="button" data-ahorrar="${esc(a.id)}">Ahorrar para esto</button>`}<button class="btn small ghost" type="button" data-editcomp="${esc(a.id)}">Editar</button><button class="btn small danger" type="button" data-noquiero="${esc(a.id)}">Ya no la quiero</button></div></div>`;
+    <div class="ac"><button class="btn small" type="button" data-compre="${esc(a.id)}">Lo compré</button>${open ? `<button class="ico btn small ghost mas" type="button" data-ahcat="${esc(hc.id)}" aria-label="Ahorrar para esto" title="Ahorrar para esto">${MAS}</button>` : `<button class="btn small ghost" type="button" data-ahorrar="${esc(a.id)}">Ahorrar para esto</button>`}<button class="btn small ghost" type="button" data-editcomp="${esc(a.id)}">Editar</button><button class="btn small danger" type="button" data-noquiero="${esc(a.id)}">Ya no la quiero</button></div></div>`;
 }
 
 // ---------- AHORRO ----------

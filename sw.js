@@ -1,5 +1,5 @@
 // Guarda una copia de la app para abrirla sin internet. No guarda tus registros.
-const V = "finanzas-58";
+const V = "finanzas-59";
 const F = ["./","index.html","styles.css","tema.js","config.js","app.js","lib/firebase-app-compat.js","lib/firebase-auth-compat.js","lib/firebase-firestore-compat.js","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","lib/inter.woff2","lib/react.production.min.js","lib/react-dom.production.min.js","lib/prop-types.min.js","lib/Recharts.js"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(F))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("finanzas-") && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
