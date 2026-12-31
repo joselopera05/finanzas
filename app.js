@@ -931,9 +931,9 @@ function renderCompras() {
   const arch = S.antojos.filter(a => a.estado === "archivado");
   const ahorroArch = arch.reduce((s, a) => s + N(a.precio), 0);
   const compM = comp.filter(a => ym(a.fechaCompra) === cm);
-  $("cp-kpis").innerHTML = kpi("Ideas de compra", money(pend.reduce((s, a) => s + N(a.precio), 0)), `${pend.length} ${pl(pend.length,"cosa","cosas")}`, "lavanda") +
-    kpi("Compré este mes", money(compM.reduce((s, a) => s + N(a.precioReal), 0)), `${compM.length} ${pl(compM.length,"compra","compras")}`, "cielo") +
-    kpi("Me ahorré", money(ahorroArch), "por no comprar", "menta");
+  $("cp-kpis").innerHTML = kpi("Ideas", money(pend.reduce((s, a) => s + N(a.precio), 0)), "", "lavanda") +
+    kpi("Compré", money(compM.reduce((s, a) => s + N(a.precioReal), 0)), "", "cielo") +
+    kpi("Ahorré", money(ahorroArch), "", "menta");
   setSeg("cp-f", cpF, "f");
   const list = pend.filter(a => !cpF || prio(a) === cpF);
   const secIds = C.secciones.map(s => s.id); list.forEach(a => { if (!secIds.includes(a.seccion)) secIds.push(a.seccion); });
@@ -996,9 +996,9 @@ function compRow(a) {
 function renderAhorro() {
   const cm = curM(), t = tot(movsMes(cm)), pc = ahorroPorCat(), fs = fondoSaldo();
   const conFin = Object.values(pc).reduce((a, v) => a + v, 0);
-  $("ah-kpis").innerHTML = kpi("En el fondo", money(fs), "", "menta") +
-    kpi("Para cosas específicas", money(conFin), "", "lavanda") +
-    kpi("Ahorraste este mes", money(t.ahoN), "", "cielo");
+  $("ah-kpis").innerHTML = kpi("Fondo", money(fs), "", "menta") +
+    kpi("Específico", money(conFin), "", "lavanda") +
+    kpi("Mes", money(t.ahoN), "", "cielo");
   // fondo
   $("fd-saldo").textContent = money(fs);
   const rf = rachaFondo(); $("fd-racha").innerHTML = rf.total ? `${ico("flame")}${rf.n} ${pl(rf.n,"semana seguida","semanas seguidas")}` : "Empieza esta semana";

@@ -1307,4 +1307,5 @@ html[data-theme="dark"] :is(.pill.bad,.av.bad strong,.caja-warn){color:#FF7D80!i
   .mini-g{height:112px;margin-top:10px}
 }
 @media (max-width:400px){#view-hoy .trio .kpi{padding:10px 9px}#view-hoy .trio .kpi .lab{font-size:9.5px;letter-spacing:0;gap:4px}}
-#ah-kpis .sub{display:none}#ah-kpis .kpi{min-height:78px}
+:is(#ah-kpis,#cp-kpis) .sub{display:none}:is(#ah-kpis,#cp-kpis) .kpi{min-height:0;gap:8px}
+@media (max-width:380px){:is(#ah-kpis,#cp-kpis) .kpi{padding:12px 9px}:is(#ah-kpis,#cp-kpis) .val{font-size:13.5px}}
