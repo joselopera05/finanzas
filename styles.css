@@ -1321,3 +1321,6 @@ html[data-theme="dark"] :is(.pill.bad,.av.bad strong,.caja-warn){color:#FF7D80!i
 }
 @media (max-width:374px){nav.tabs-bottom{padding-left:6px;padding-right:6px}nav.tabs-bottom button{font-size:12px}nav.tabs-bottom button svg{width:21px;height:21px}nav.tabs-bottom .ico{width:22px}nav.tabs-bottom button[aria-selected="true"]{padding:0 10px 0 8px}nav.tabs-bottom button[aria-selected="true"] b{margin-left:4px}}
 .pres-m{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--fill);color:var(--k-epoca,#FF8D28)}.pres-m svg{width:18px;height:18px}body[data-epoca="semestre"] .pres-m{color:var(--blue)}
+.fc-badge.nd{background:#D70015!important}.fc-badge.qr{background:#0066D6!important}.fc-badge.sv{top:auto!important;bottom:8px}
+@media (prefers-reduced-transparency:reduce){.fc-badge:is(.nd,.qr){color:#fff!important}}
+.cp-bar{justify-content:space-between}

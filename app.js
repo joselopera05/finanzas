@@ -113,7 +113,7 @@ function mergeConfig(d) {
 let S = {movs:[], metas:[], antojos:[], fijos:[], cobros:[], pendientes:[], caja:[], deudas:[]};
 let C = defConfig();
 let store = null, mode = "cargando", loaded = false;
-let view = "hoy", cpF = "", gCat = "", iFu = ""; const verGI = {g:"cat", i:"cat"}; // categorías o movimientos
+let view = "hoy", gCat = "", iFu = ""; const verGI = {g:"cat", i:"cat"}; // categorías o movimientos
 const accOpen = new Set();
 
 const catById = id => C.cats.find(c => c.id === id);
@@ -947,15 +947,13 @@ function renderCompras() {
   $("cp-kpis").innerHTML = kpi("Ideas", money(pend.reduce((s, a) => s + N(a.precio), 0)), "", "lavanda") +
     kpi("Compré", money(compM.reduce((s, a) => s + N(a.precioReal), 0)), "", "cielo") +
     kpi("Ahorré", money(ahorroArch), "", "menta");
-  setSeg("cp-f", cpF, "f");
-  const list = pend.filter(a => !cpF || prio(a) === cpF);
-  const secIds = C.secciones.map(s => s.id); list.forEach(a => { if (!secIds.includes(a.seccion)) secIds.push(a.seccion); });
+  const secIds = C.secciones.map(s => s.id); pend.forEach(a => { if (!secIds.includes(a.seccion)) secIds.push(a.seccion); });
   const ord = {Necesito:0, Quiero:1};
   const acc = (key, head, body, cls) => `<details class="acc ${cls || ""}" data-acc="${esc(key)}"${accOpen.has(key) ? " open" : ""}><summary>${head}</summary><div class="acc-body">${body}</div></details>`;
-  let html = secIds.map(sid => { const items = list.filter(a => a.seccion === sid).sort((a, b) => ord[prio(a)] - ord[prio(b)] || (PLAZO_O[a.plazo] ?? 1) - (PLAZO_O[b.plazo] ?? 1) || N(b.precio) - N(a.precio));
+  let html = secIds.map(sid => { const items = pend.filter(a => a.seccion === sid).sort((a, b) => ord[prio(a)] - ord[prio(b)] || (PLAZO_O[a.plazo] ?? 1) - (PLAZO_O[b.plazo] ?? 1) || N(b.precio) - N(a.precio));
     if (!items.length) return "";
     return acc("s:" + sid, `<i style="background:${esc(secColor(sid))}"></i><span class="n">${esc(secName(sid))}</span><span class="c">${items.length}</span><span class="s">${money(items.reduce((s, a) => s + N(a.precio), 0))}</span>`, `<div class="fgrid">${items.map(compCard).join("")}</div>`); }).join("");
-  if (!html) html = `<div class="empty">${pend.length ? "No hay ideas con esta prioridad." : "Anota aquí tus ideas de compras a futuro: celular, computador, chaqueta, gorra…"}</div>`;
+  if (!html) html = `<div class="empty">Anota aquí tus ideas de compras a futuro: celular, computador, chaqueta, gorra…</div>`;
   if (comp.length) html += acc("comp", `<i style="background:#10B981"></i><span class="n">Ya compradas</span><span class="c">${comp.length}</span><span class="s">${money(comp.reduce((s, a) => s + N(a.precioReal), 0))}</span>`,
     comp.map(a => `<div class="it"><button type="button" class="nm" data-editcomp="${esc(a.id)}">${esc(a.nombre)}</button><span class="pr">${money(N(a.precioReal))}</span><div class="mt">${a.fechaCompra ? esc(fDL(a.fechaCompra)) : ""} · ${esc(secName(a.seccion))}${a.conAhorro ? " · con ahorro" : ""} · estimado ${money(N(a.precio))}</div><div class="ac"><button class="btn small ghost" type="button" data-editcomp="${esc(a.id)}">Editar</button>${a.gasto && S.movs.some(x => x.id === a.gasto) ? `<button class="btn small ghost" type="button" data-mov="${esc(a.gasto)}">Editar el gasto</button>` : ""}<button class="btn small ghost" type="button" data-deshacer="${esc(a.id)}">Deshacer compra</button><button class="btn small danger" type="button" data-delcomp="${esc(a.id)}">Borrar</button></div></div>`).join(""), "muted");
   if (arch.length) html += acc("arch", `<i style="background:#94A3B8"></i><span class="n">Ya no las quiero</span><span class="c">${arch.length}</span><span class="s">${money(ahorroArch)}</span>`,
@@ -969,7 +967,7 @@ function compCard(a) {
   const hc = compCat(a), open = hc && !hc.cerrada, v = open ? (ahorroPorCat()[hc.id] || 0) + aportesDe(hc) : 0, o = open ? N(hc.objetivo) || N(a.precio) : 0, pct = o ? Math.min(100, Math.max(0, v / o * 100)) : 0;
   const sc = secColor(a.seccion), ini = (a.nombre || "?").trim().charAt(0).toUpperCase();
   const img = a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy" decoding="async">` : `<div class="fc-ph" style="--c:${esc(sc)}"><span>${esc(ini)}</span></div>`;
-  const badge = open ? `<span class="fc-badge sv">Ahorrado ${Math.round(pct)}%</span>` : prio(a) === "Necesito" ? `<span class="fc-badge nd">Necesito</span>` : "";
+  const badge = `<span class="fc-badge ${prio(a) === "Necesito" ? "nd" : "qr"}">${prio(a)}</span>` + (open ? `<span class="fc-badge sv">Ahorrado ${Math.round(pct)}%</span>` : "");
   const cuando = a.fechaDeseada ? esc(fDL(a.fechaDeseada)) : `<span class="muted">Sin fecha</span>`;
   const en = (a.enlace || "").trim(), url = /^(https?:\/\/|www\.)\S+$/i.test(en) ? (/^www\./i.test(en) ? "https://" + en : en) : "";
   let host = en; if (url) { try { host = new URL(url).hostname.replace(/^www\./, ""); } catch (er) { host = en; } }
@@ -2094,7 +2092,6 @@ $("pn-csv").addEventListener("click", async () => {
 ["g","i"].forEach(k => $(k + "-mes2").addEventListener("change", e => { $(k + "-mes").value = e.target.value; e.target.blur(); render(); })); // el mismo mes que la grafica
 ["g-mes","i-mes","pn-mes"].forEach(id => $(id).addEventListener("change", () => { $(id).blur(); render(); }));
 $("g-q").addEventListener("input", renderGastos);
-$("cp-f").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; cpF = b.dataset.f; renderCompras(); });
 $("hor-u").addEventListener("input", e => moneyFmtInput(e.target));
 $("hor-u").addEventListener("change", e => { C.hormiga = N(e.target.value) || 15000; e.target.blur(); saveConfig(); });
 $("fijo-add").addEventListener("click", () => openFijo(null));
