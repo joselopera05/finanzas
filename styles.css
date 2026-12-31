@@ -1275,9 +1275,9 @@ html[data-theme="dark"] :is(.pill.bad,.av.bad strong,.caja-warn){color:#FF7D80!i
 @media (max-width:859px){.fin-a{display:contents}.fin-a select{order:0;flex:1;width:auto;min-width:0}.fin-a .btn.ico{order:1}.fin-i{order:2;width:100%}.fin .seg.fin-r{order:3;width:100%}.fin-h{align-items:center}}
 #g-v-mov .inp{margin-top:12px}
 @media (min-width:860px){.s6 .deudas-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important}}
-.gm-t{flex-wrap:nowrap}.gm-t h2{min-width:0}.gm-t select{width:180px;flex:none}
+.gm-t{flex-wrap:nowrap}.gm-t h2{min-width:0}.gm-t select{width:auto;flex:none}
 .gm-f{margin-top:8px}.gm-f:empty{display:none}
-@media (max-width:859px){.gm-t select{width:136px}}
+@media (max-width:380px){.gm-t h2{font-size:18px}}
 /* Hoy: saldo grande y graficas pequenas de ingresos y gastos */
 #view-hoy .kstrip{grid-template-columns:repeat(2,minmax(0,1fr))}
 #view-hoy .ks.saldo{grid-column:1/-1;padding:16px 18px;gap:14px;border-radius:20px}

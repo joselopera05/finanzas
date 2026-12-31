@@ -394,6 +394,7 @@ const barColor = p => p > 100 ? "#FF383C" : p > 80 ? "#FF8D28" : "#34C759";
 const usoPill = (p, has) => !has ? `<span class="pill n">Sin tope</span>` : p > 100 ? `<span class="pill bad">${Math.round(p)}%</span>` : p > 80 ? `<span class="pill mid">${Math.round(p)}%</span>` : `<span class="pill ok">${Math.round(p)}%</span>`;
 function fillSelect(el, opts, keep) { const prev = el.value; el.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(""); el.value = keep && opts.some(o => o[0] === prev) ? prev : opts[0][0]; }
 const mesOpts = () => mesesConDatos().map(m => [m, mesL(m)]);
+const mesOptsC = () => mesesConDatos().map(m => [m, cap(MES[+m.slice(5) - 1]) + " " + m.slice(0, 4)]); // corto: cabe junto al título
 
 // ---------- gráficos ----------
 const shortM = n => { const a = Math.abs(n), s = n < 0 ? "−" : "";
@@ -846,7 +847,7 @@ function pintaVer(k) { const v = verGI[k]; $(k + "-ver").querySelectorAll("butto
 function renderGastos() {
   renderDeudas();
   if (!editing($("g-mes"))) fillSelect($("g-mes"), mesOpts(), true);
-  if (!editing($("g-mes2"))) { fillSelect($("g-mes2"), mesOpts(), true); $("g-mes2").value = $("g-mes").value; }
+  if (!editing($("g-mes2"))) { fillSelect($("g-mes2"), mesOptsC(), true); $("g-mes2").value = $("g-mes").value; }
   finPinta("gasto");
   const m = $("g-mes").value || curM(), t = tot(movsMes(m)), pt = presTotal(m);
   const rp = realPres(m, t);
@@ -918,7 +919,7 @@ function renderPres() {
 // ---------- INGRESOS ----------
 function renderIngresos() {
   if (!editing($("i-mes"))) fillSelect($("i-mes"), mesOpts(), true);
-  if (!editing($("i-mes2"))) { fillSelect($("i-mes2"), mesOpts(), true); $("i-mes2").value = $("i-mes").value; }
+  if (!editing($("i-mes2"))) { fillSelect($("i-mes2"), mesOptsC(), true); $("i-mes2").value = $("i-mes").value; }
   finPinta("ingreso");
   const m = $("i-mes").value || curM(), t = tot(movsMes(m));
   $("i-tot-h").innerHTML = t.ing ? `Ahorraste ${money(t.ahoN)} (${pctN(t.ahoN, t.ing)}%)` : "";
