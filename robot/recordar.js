@@ -15,10 +15,13 @@ function calculos() {
   if (!m) throw new Aviso("No encontre los calculos en app.js.");
   return new Function('"use strict";' + m[1] + "\nreturn (datos, config) => { S = datos; C = mergeConfig(config); return avisosHoy(); };")();
 }
-const NOMBRES = {pago:["pago mensual","pagos mensuales"], deuda:["deuda","deudas"], cobro:["cobro","cobros"], fondo:["ahorro por apartar","ahorros por apartar"], tope:["tope de presupuesto","topes de presupuesto"]};
+// el texto va cifrado hasta el dispositivo; muestra los 4 mas urgentes
 function mensaje(avisos) {
-  const p = Object.entries(NOMBRES).map(([k, [uno, varios]]) => { const n = avisos.filter(a => a.tipo === k).length; return n ? `${n} ${n === 1 ? uno : varios}` : ""; }).filter(Boolean);
-  return p.length ? {titulo:avisos.length === 1 ? "Tienes 1 pendiente" : `Tienes ${avisos.length} pendientes`, texto:`${p.length > 1 ? p.slice(0, -1).join(", ") + " y " + p[p.length - 1] : p[0]}. Toca para revisar.`} : null;
+  const n = avisos.length; if (!n) return null;
+  const corto = s => s.length > 90 ? s.slice(0, 89) + "…" : s;
+  const l = avisos.slice(0, 4).map(a => n === 1 ? `${corto(a.h)}. ${a.p}` : "• " + corto(a.h));
+  if (n > 4) l.push(`y ${n - 4} más`);
+  return {titulo:n === 1 ? "Tienes 1 pendiente" : `Tienes ${n} pendientes`, texto:l.join("\n")};
 }
 // una deuda inventada para ver como llega el recordatorio, sin tocar los registros
 function ejemplo() { const h = new Date(), p = n => String(n).padStart(2, "0");

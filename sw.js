@@ -5,7 +5,7 @@ self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.o
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("finanzas-") && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => { if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(V).then(x => x.put(e.request, c))); } return r; }).catch(() => caches.match(e.request, {ignoreSearch:true}).then(r => r || (e.request.mode === "navigate" ? caches.match("./") : Response.error())))); });
-// recordatorios: los envia el robot de GitHub, sin valores ni nombres
+// recordatorios: los envia el robot de GitHub
 self.addEventListener("push", e => { let d = {}; try { d = e.data.json(); } catch (x) {}
   e.waitUntil(self.registration.showNotification(String(d.titulo || "Tienes pendientes"), {body:String(d.texto || "Toca para revisar."), icon:"icon-192.png"})); });
 self.addEventListener("notificationclick", e => { e.notification.close();
