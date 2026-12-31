@@ -1278,7 +1278,7 @@ function showView(v) {
 }
 // barra de vidrio: tambien se puede deslizar el dedo sobre ella y soltar en la pestaña
 { const nav = $("tabs"); let d = null, movio = false;
-  const pos = x => { const r = nav.getBoundingClientRect(), p = 5, w = (r.width - p * 2) / TABS.length; return Math.max(0, Math.min(TABS.length - 1, (x - r.left - p) / w - .5)); };
+  const pos = x => { const r = nav.getBoundingClientRect(), p = 13, w = (r.width - p * 2) / TABS.length; return Math.max(0, Math.min(TABS.length - 1, (x - r.left - p) / w - .5)); };
   const fin = () => { d = null; nav.classList.remove("desliza"); };
   const volver = () => nav.style.setProperty("--i", TABS.findIndex(b => b.dataset.view === view));
   nav.addEventListener("pointerdown", e => { if (e.isPrimary === false || e.button) return; d = {x:e.clientX, id:e.pointerId}; movio = false; });
