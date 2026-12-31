@@ -13,8 +13,8 @@ const norm = s => String(s || "").trim().toLowerCase().normalize("NFD").replace(
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const J2 = v => JSON.stringify(v);
 
-// mayúscula al empezar el renglón y después de un punto ("." o "·"), salvo abreviaturas
-const mayus = (s, inicio = true) => { let r = s.replace(/(\S*)([.·]\s+[¿¡“"(]*)(\p{Ll})/gu, (m, antes, p, l) => p[0] === "." && /^(vs|ej|etc|a|p|m)$/i.test(antes) ? m : antes + p + l.toUpperCase());
+// mayúscula al empezar el renglón y después de punto ("." o "·") o dos puntos, salvo abreviaturas
+const mayus = (s, inicio = true) => { let r = s.replace(/(\S*)([.·:]\s+[¿¡“"(]*)(\p{Ll})/gu, (m, antes, p, l) => p[0] === "." && /^(vs|ej|etc|a|p|m)$/i.test(antes) ? m : antes + p + l.toUpperCase());
   return inicio ? r.replace(/^([\s¿¡“"(•]*)(\p{Ll})/u, (m, a, l) => a + l.toUpperCase()) : r; };
 
 // ---------- fechas ----------
@@ -353,7 +353,8 @@ function mayusEn(raiz) { const w = document.createTreeWalker(raiz, NodeFilter.SH
     let b = n.parentElement; while (b !== document.body && getComputedStyle(b).display === "inline") b = b.parentElement;
     if (b !== bloque) { bloque = b; inicio = !b.matches(".val > small"); }
     const t = mayus(n.data, inicio); if (t !== n.data) n.data = t;
-    inicio = /[.·]\s+$/.test(t); } }
+    inicio = /[.·:]\s+$/.test(t); }
+  raiz.querySelectorAll("[placeholder]").forEach(e => { const t = mayus(e.placeholder); if (t !== e.placeholder) e.placeholder = t; }); }
 new MutationObserver(ms => { const s = new Set();
   ms.forEach(m => { let e = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!e || !e.isConnected || e.closest("svg")) return; while (e !== document.body && getComputedStyle(e).display === "inline") e = e.parentElement; s.add(e); });
   s.forEach(e => { for (let p = e.parentElement; p; p = p.parentElement) if (s.has(p)) return; mayusEn(e); }); }).observe(document.body, {childList:true, characterData:true, subtree:true});
