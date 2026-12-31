@@ -411,9 +411,9 @@ function chart(el, o) {
   let g = "";
   const ticks = Math.round((top - bot) / step);
   for (let k = 0; k <= ticks; k++) { const v = bot + step * k; const yy = y(v);
-    g += `<line x1="${L}" x2="${W - R + 4}" y1="${yy}" y2="${yy}" stroke="rgba(60,60,67,${v ? ".12" : ".22"})" stroke-width="1"/><text x="${W - R + 10}" y="${yy + 4}" text-anchor="start" font-size="11" fill="#8E8E93">${esc(shortM(v))}</text>`; }
+    g += `<line x1="${L}" x2="${W - R + 4}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${W - R + 10}" y="${yy + 4}" text-anchor="start" font-size="11" fill="var(--gray)">${esc(shortM(v))}</text>`; }
   const lstep = Math.ceil(n / Math.max(1, Math.floor((W - L - R) / 52)));
-  o.labels.forEach((lb, i) => { if (i % lstep === 0 || (i === n - 1 && lstep === 1)) g += `<text x="${x0 + cw * i + cw / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#8E8E93">${esc(lb)}</text>`; });
+  o.labels.forEach((lb, i) => { if (i % lstep === 0 || (i === n - 1 && lstep === 1)) g += `<text x="${x0 + cw * i + cw / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--gray)">${esc(lb)}</text>`; });
   if (o.type === "line" || o.type === "area") {
     const s = o.series[0], gid = "fg" + (++gradN), pts = [];
     s.values.forEach((v, i) => { if (v != null) pts.push([x0 + cw * i + cw / 2, y(v), i]); });
@@ -423,7 +423,7 @@ function chart(el, o) {
     g += `<path class="ln" d="${d}" fill="none" stroke="${s.color}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
     s.values.forEach((v, i) => { if (v == null) return; const xx = x0 + cw * i + cw / 2; const tp = esc(o.labels[i] + "\n" + (s.name ? s.name + ": " : "") + money(v));
       g += `<rect class="hit" x="${xx - cw / 2}" y="${T}" width="${cw}" height="${H - T - B}" fill="transparent" data-tip="${tp}"/>`; });
-    if (pts.length) { const lp = pts[pts.length - 1]; g += `<circle class="lastpt" cx="${lp[0]}" cy="${lp[1]}" r="5" fill="${s.color}" stroke="#fff" stroke-width="2.5"/>`; }
+    if (pts.length) { const lp = pts[pts.length - 1]; g += `<circle class="lastpt" cx="${lp[0]}" cy="${lp[1]}" r="5" fill="${s.color}" stroke="var(--surface)" stroke-width="2.5"/>`; }
   } else {
     const bw = Math.min(o.series.length > 1 && !o.stacked ? 54 : 30, cw * .7);
     o.labels.forEach((lb, i) => {
@@ -494,7 +494,7 @@ function rcFree(el) { if (el._root) { try { el._root.unmount(); } catch (e) {} e
 function RTip(props) { const {active, payload, label} = props, h = RC.h; if (!active || !payload || !payload.length) return null;
   return h("div", {className:"rtip"}, label != null && label !== "" ? h("div", {className:"rtip-h"}, label) : null,
     payload.filter(p => p.value != null).map((p, i) => h("div", {key:i, className:"rtip-r"}, h("i", {style:{background:(p.payload && p.payload.c) || p.color || p.fill}}), h("span", null, p.name), h("b", null, money(p.value))))); }
-const axisProps = () => ({tickLine:false, axisLine:false, tick:{fontSize:11, fill:"#8E8E93"}});
+const axisProps = () => ({tickLine:false, axisLine:false, tick:{fontSize:11, fill:"var(--gray)"}});
 function rcEmpty(el, msg) { if (RC && el._root) rcMount(el, RC.h("div", {className:"empty"}, msg)); else { rcFree(el); el.innerHTML = `<div class="empty">${esc(msg)}</div>`; } }
 function vBar(el, o) {
   const has = o.series.some(s => s.values.some(v => v)); if (!has) return rcEmpty(el, "Aún no hay datos para este gráfico.");
@@ -502,7 +502,7 @@ function vBar(el, o) {
   const {R, h} = RC, data = o.labels.map((l, i) => { const d = {label:l}; o.series.forEach((s, j) => d["s" + j] = s.values[i] || 0); return d; });
   rcMount(el, h(R.ResponsiveContainer, {width:"100%", height:o.height || 250},
     h(R.BarChart, {data, margin:{top:10, right:6, left:0, bottom:0}, barGap:4, barCategoryGap:"22%"},
-      h(R.CartesianGrid, {vertical:false, stroke:"rgba(60,60,67,.12)"}),
+      h(R.CartesianGrid, {vertical:false, stroke:"var(--line)"}),
       h(R.XAxis, Object.assign({dataKey:"label"}, axisProps())),
       h(R.YAxis, Object.assign({tickFormatter:shortM, width:50, orientation:"right", tickCount:3}, axisProps())),
       h(R.Tooltip, {content:h(RTip), cursor:{fill:"rgba(118,118,128,.10)", radius:8}}),
@@ -516,11 +516,11 @@ function vArea(el, o) {
   rcMount(el, h(R.ResponsiveContainer, {width:"100%", height:o.height || 250},
     h(R.AreaChart, {data, margin:{top:10, right:8, left:0, bottom:0}},
       h("defs", null, h("linearGradient", {id:gid, x1:0, y1:0, x2:0, y2:1}, h("stop", {offset:"0%", stopColor:o.color, stopOpacity:.22}), h("stop", {offset:"100%", stopColor:o.color, stopOpacity:0}))),
-      h(R.CartesianGrid, {vertical:false, stroke:"rgba(60,60,67,.12)"}),
+      h(R.CartesianGrid, {vertical:false, stroke:"var(--line)"}),
       h(R.XAxis, Object.assign({dataKey:"label", minTickGap:18}, axisProps())),
       h(R.YAxis, Object.assign({tickFormatter:shortM, width:50, orientation:"right", tickCount:3}, axisProps())),
-      h(R.Tooltip, {content:h(RTip), cursor:{stroke:"rgba(60,60,67,.25)"}}),
-      h(R.Area, {type:"monotone", dataKey:"v", name:o.name, stroke:o.color, strokeWidth:2.8, fill:`url(#${gid})`, dot:(pp) => pp.index === lastI ? h("circle", {key:"l", cx:pp.cx, cy:pp.cy, r:5, fill:o.color, stroke:"#fff", strokeWidth:2.5}) : h("g", {key:pp.index}), activeDot:{r:5, strokeWidth:2.5, stroke:"#fff"}, isAnimationActive:true, animationDuration:900}))));
+      h(R.Tooltip, {content:h(RTip), cursor:{stroke:"var(--gray)"}}),
+      h(R.Area, {type:"monotone", dataKey:"v", name:o.name, stroke:o.color, strokeWidth:2.8, fill:`url(#${gid})`, dot:(pp) => pp.index === lastI ? h("circle", {key:"l", cx:pp.cx, cy:pp.cy, r:5, fill:o.color, stroke:"var(--surface)", strokeWidth:2.5}) : h("g", {key:pp.index}), activeDot:{r:5, strokeWidth:2.5, stroke:"var(--surface)"}, isAnimationActive:true, animationDuration:900}))));
 }
 function vDonut(el, items, centerLab) {
   const total = items.reduce((s, x) => s + x.v, 0);
@@ -775,7 +775,7 @@ function renderGastos() {
   $("fijos-list").innerHTML = fs.length ? fs.map(f => { const pg = fijoPagado(f, cm), q = fijoCuota(f), tp = tipoFijo(f), d = fijoFecha(f, cm);
     const late = !pg && !q.fin && d < today();
     return `<div class="row"><div class="mrow"><button type="button" class="plain" data-fijo="${esc(f.id)}"><span class="t">${esc(f.nombre)}</span><span class="m" style="display:block">Día ${N(f.dia)} · ${esc(catName(f.cat))}</span></button><span class="r">${money(N(f.monto))}</span></div>
-      <div class="pills"><span class="pill" style="background:color-mix(in srgb,${esc(tp[2])} 22%,white)">${esc(f.tipo || "Otro")}</span>${q.total ? `<span class="pill ${q.fin ? "ok" : "n"}">${q.fin ? "Crédito terminado" : `Cuota ${Math.min(q.total, q.pagadas + (pg ? 0 : 1))} de ${q.total} · faltan ${q.total - q.pagadas}`}</span>` : ""}${late ? `<span class="pill bad">Vencido</span>` : ""}
+      <div class="pills"><span class="pill" style="background:color-mix(in srgb,${esc(tp[2])} 22%,var(--k-mez))">${esc(f.tipo || "Otro")}</span>${q.total ? `<span class="pill ${q.fin ? "ok" : "n"}">${q.fin ? "Crédito terminado" : `Cuota ${Math.min(q.total, q.pagadas + (pg ? 0 : 1))} de ${q.total} · faltan ${q.total - q.pagadas}`}</span>` : ""}${late ? `<span class="pill bad">Vencido</span>` : ""}
         ${pg ? `<span class="pill ok">Pagado este mes ✓</span>` : ""}<span style="flex:1"></span><button class="btn small ghost" type="button" data-fijo="${esc(f.id)}">Editar</button>${q.fin && !pg ? "" : pg ? `<button class="btn small ghost" type="button" data-fdes="${esc(f.id)}">Desmarcar</button>` : `<button class="btn small ok" type="button" data-fpague="${esc(f.id)}">Pagué</button>`}</div></div>`; }).join("")
     : `<div class="empty">Agrega Spotify, Netflix, tu plan de celular o la cuota de un crédito.</div>`;
   // lista
@@ -1044,7 +1044,7 @@ function renderPanel() {
   $("flujo-h").textContent = fl.labels.length ? `Lo que te queda día a día en ${mesL(m)}: ingresos menos gastos y ahorros.` : "";
   $("flujo-v").textContent = "Te queda " + money(t.disp);
   renderEpocas();
-  vArea($("ch-flujo"), {labels:fl.labels, values:fl.values, name:"Te queda", color:"#008932", empty:"Aún no hay registros este mes."});
+  vArea($("ch-flujo"), {labels:fl.labels, values:fl.values, name:"Te queda", color:"var(--green-ink)", empty:"Aún no hay registros este mes."});
   $("sm-flujo").innerHTML = fl.labels.length ? sumh("Te queda", t.disp, `1–${fl.labels.length} de ${mesL(m)}`) : "";
   const last = []; for (let k = 5; k >= 0; k--) last.push(addM(m, -k));
   const tt = last.map(x => tot(movsMes(x)));
@@ -1058,7 +1058,7 @@ function renderPanel() {
   const months = mesesConDatos().slice().reverse(); let acc = N(C.fondo.ini) + S.metas.reduce((s, x) => s + N(x.ini), 0);
   const vals = months.map(x => { acc += tot(movsMes(x)).ahoN; return acc; });
   $("sm-ah").innerHTML = months.length ? sumh("Ahorrado en total", vals[vals.length - 1] || 0, months.length > 1 ? `${mesC(months[0])} – ${mesC(months[months.length - 1])}` : mesL(months[0])) : "";
-  if (months.length > 1) vArea($("ch-ah-acum"), {labels:months.map(mesC), values:vals, name:"Ahorro acumulado", color:"#008932"});
+  if (months.length > 1) vArea($("ch-ah-acum"), {labels:months.map(mesC), values:vals, name:"Ahorro acumulado", color:"var(--green-ink)"});
   else vBar($("ch-ah-acum"), {labels:months.map(mesC), series:[{name:"Ahorro acumulado", color:"#6155F5", values:vals}]});
 }
 function renderEpocas() {
@@ -1219,9 +1219,13 @@ let fdb = null, fauth = null, fbase = null, cargadas = null, errNube = "", subie
 const listo = () => mode !== "nube" || (loaded && cargadas && cargadas.size === COLS.length);
 const NUBE = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5a4 4 0 0 1-.5 8z"/>${p}</svg>`;
 function chipNube() { const e = $("nube"); if (mode !== "nube") { e.classList.add("hide"); return; }
-  const [txt, col, ic] = errNube ? ["No se pudo guardar", "#E9152D", '<path d="M12 11v3M12 16.2v.01"/>'] : !listo() ? ["Conectando…", "#8E8E93", '<path d="M9 14.2v.01M12 14.2v.01M15 14.2v.01"/>'] : !navigator.onLine ? ["Sin internet: se sube al volver", "#C55300", '<path d="M4 3.5l16 17"/>'] : subiendo ? ["Guardando…", "#8E8E93", '<path d="M12 16.3v-4.5M10 13.4l2-2 2 2"/>'] : ["Sincronizado", "#008932", '<path d="M9.3 13.8l2 2 3.6-3.8"/>'];
+  const [txt, col, ic] = errNube ? ["No se pudo guardar", "var(--red-ink)", '<path d="M12 11v3M12 16.2v.01"/>'] : !listo() ? ["Conectando…", "#8E8E93", '<path d="M9 14.2v.01M12 14.2v.01M15 14.2v.01"/>'] : !navigator.onLine ? ["Sin internet: se sube al volver", "var(--orange-ink)", '<path d="M4 3.5l16 17"/>'] : subiendo ? ["Guardando…", "#8E8E93", '<path d="M12 16.3v-4.5M10 13.4l2-2 2 2"/>'] : ["Sincronizado", "var(--green-ink)", '<path d="M9.3 13.8l2 2 3.6-3.8"/>'];
   e.classList.remove("hide"); if (e.title === txt) return; e.style.color = col; e.title = txt; e.setAttribute("aria-label", txt); e.innerHTML = NUBE(ic); }
 $("nube").addEventListener("click", () => toast($("nube").title));
+// modo claro u oscuro
+const rotTema = () => { const t = document.documentElement.dataset.theme === "dark" ? "Pasar a modo claro" : "Pasar a modo oscuro"; $("tema-btn").title = t; $("tema-btn").setAttribute("aria-label", t); };
+$("tema-btn").addEventListener("click", () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; window.ponerTema(t); try { localStorage.setItem("finanzas-tema", t); } catch (e) {} rotTema(); render(); });
+rotTema();
 ["online","offline"].forEach(k => window.addEventListener(k, chipNube));
 let subN = 0;
 function seguir(p) { subiendo = true; const n = ++subN; chipNube();
