@@ -1260,7 +1260,7 @@ function render() {
   document.body.dataset.epoca = C.modo; $("epoca-ico").innerHTML = C.modo === "semestre" ? IC.book : IC.sun; $("epoca-btn").title = "Estoy en " + MODOL[C.modo] + ". Toca para cambiar.";
   $("epoca-btn").setAttribute("aria-label", "Estoy en " + MODOL[C.modo] + ". Toca para cambiar."); renderKstrip(); renderPres(); if (!$("sh-epocas").classList.contains("hide")) renderEpList();
   renderHoy(); renderGastos(); renderIngresos(); renderCompras(); renderAhorro(); renderPanel();
-  $("fab").classList.toggle("hide", !FAB[view]); if (FAB[view]) { $("fab").setAttribute("aria-label", FAB[view][0]); $("fab").title = FAB[view][0]; } $("sec-open").classList.toggle("hide", view !== "compras"); chipNube(); contar();
+  $("fab").classList.toggle("hide", !FAB[view]); if (FAB[view]) { $("fab").setAttribute("aria-label", FAB[view][0]); $("fab").title = FAB[view][0]; } $("sec-open").classList.toggle("hide", view !== "compras"); $("ah-open").classList.toggle("hide", view !== "ahorro"); chipNube(); contar();
 }
 
 function showView(v) {
@@ -1987,6 +1987,7 @@ document.addEventListener("click", async e => {
 $("epoca-btn").addEventListener("click", async () => { const nx = C.modo === "semestre" ? "vacaciones" : "semestre";
   if (await ask(`¿Cambiar a ${nx === "semestre" ? "Estudiando" : "Vacaciones"} desde hoy? Se usa el presupuesto de esa época y lo que registres desde hoy cuenta para ella.`)) setModo(nx); });
 $("sec-open").addEventListener("click", () => openSheet("sh-secs"));
+$("ah-open").addEventListener("click", () => openSheet("sh-ahaj"));
 $("ahcat-new").addEventListener("click", () => openAhCat(null));
 $("topes-open").addEventListener("click", abrirTopes);
 $("pres-bars").addEventListener("click", e => { const b = e.target.closest("[data-ptope]"); if (!b) return; abrirTopes();

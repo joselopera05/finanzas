@@ -1323,9 +1323,10 @@ html[data-theme="dark"] :is(.pill.bad,.av.bad strong,.caja-warn){color:#FF7D80!i
 .pres-m{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--fill);color:var(--k-epoca,#FF8D28)}.pres-m svg{width:18px;height:18px}body[data-epoca="semestre"] .pres-m{color:var(--blue)}
 .fc-badge.nd{background:#D70015!important}.fc-badge.qr{background:#0066D6!important}.fc-badge.sv{top:auto!important;bottom:8px}
 @media (prefers-reduced-transparency:reduce){.fc-badge:is(.nd,.qr){color:#fff!important}}
-/* Compras: tuerca abajo a la izquierda, + abajo a la derecha */
-#sec-open{position:fixed;left:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:31;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:var(--surface);color:var(--blue);box-shadow:0 6px 20px rgba(0,0,0,.16);display:grid;place-items:center;transition:transform .2s var(--ease)}
-#sec-open.hide{display:none}#sec-open svg{width:24px;height:24px}#sec-open:active{transform:scale(.92)}
-html[data-theme="dark"] #sec-open{background:var(--elev)}
-body:is(.sin-sesion,.espera)>#sec-open{display:none!important}
-@media (min-width:860px){body[data-view="compras"] #fab:not(.hide){display:grid}#sec-open{left:28px;bottom:32px}}
+/* Compras y Ahorro: tuerca abajo a la izquierda, + abajo a la derecha */
+.tuerca{position:fixed;left:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:31;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:var(--surface);color:var(--blue);box-shadow:0 6px 20px rgba(0,0,0,.16);display:grid;place-items:center;transition:transform .2s var(--ease)}
+.tuerca.hide{display:none}.tuerca svg{width:24px;height:24px}.tuerca:active{transform:scale(.92)}
+html[data-theme="dark"] .tuerca{background:var(--elev)}
+body:is(.sin-sesion,.espera)>.tuerca{display:none!important}
+@media (min-width:860px){body:is([data-view="compras"],[data-view="ahorro"]) #fab:not(.hide){display:grid}.tuerca{left:28px;bottom:32px}}
+.fd-cat{align-items:center;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
