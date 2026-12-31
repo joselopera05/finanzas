@@ -13,6 +13,10 @@ const norm = s => String(s || "").trim().toLowerCase().normalize("NFD").replace(
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const J2 = v => JSON.stringify(v);
 
+// mayúscula al empezar el renglón y después de un punto ("." o "·"), salvo abreviaturas
+const mayus = (s, inicio = true) => { let r = s.replace(/(\S*)([.·]\s+[¿¡“"(]*)(\p{Ll})/gu, (m, antes, p, l) => p[0] === "." && /^(vs|ej|etc|a|p|m)$/i.test(antes) ? m : antes + p + l.toUpperCase());
+  return inicio ? r.replace(/^([\s¿¡“"(•]*)(\p{Ll})/u, (m, a, l) => a + l.toUpperCase()) : r; };
+
 // ---------- fechas ----------
 const pad = n => String(n).padStart(2, "0");
 const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -324,7 +328,7 @@ const DIAS_FULL = ["domingo","lunes","martes","miércoles","jueves","viernes","s
 const deudaTit = d => d.quien || d.ref || "Deuda";
 const deudaPagada = d => !!(d.pagoId && S.movs.some(m => m.id === d.pagoId)) || !!d.pagada && !d.pagoId;
 // ---------- avisos (campana y recordatorios) ----------
-function avisosHoy() { const t0 = today(), cm = curM(), lim = addD(t0, 3), out = [], ag = (d, tipo, mal, h, p, r) => out.push({d, tipo, c:mal ? "bad" : "mid", h, p, r}); // r: renglón corto para la notificación
+function avisosHoy() { const t0 = today(), cm = curM(), lim = addD(t0, 3), out = [], ag = (d, tipo, mal, h, p, r) => out.push({d, tipo, c:mal ? "bad" : "mid", h:mayus(h), p:mayus(p), r:mayus(r)}); // r: renglón corto para la notificación
   fijosProximos().forEach(o => ag(o.d, "pago", o.dias < 0, `${o.f.nombre}: ${money(N(o.f.monto))}`, `Pago mensual. ${o.dias < 0 ? "Se venció" : "Vence"} ${relD(o.d)}.`, `${money(N(o.f.monto))} de ${o.f.nombre} · ${o.dias < 0 ? "se venció" : "vence"} ${relD(o.d)}`));
   fondoSemanas(addD(t0, -35), fondoDueOn(t0)).forEach(w => w.pend.forEach(x => ag(x.fecha, "fondo", x.fecha < addD(t0, -2), `Aparta ${money(ingAparte(x))} para el fondo`, `Es el ${ingPct(x)}% de ${x.fuente}, que te entró ${relD(x.fecha)}.`, `${money(ingAparte(x))} de ${x.fuente}`)));
   S.deudas.filter(d => !deudaPagada(d) && d.fecha && d.fecha <= lim).forEach(d => ag(d.fecha, "deuda", d.fecha < t0, `Págale a ${deudaTit(d)}: ${money(N(d.monto))}`, d.fecha < t0 ? `Deuda atrasada: era ${relD(d.fecha)}.` : `Se paga ${relD(d.fecha)}.`, `${money(N(d.monto))} a ${deudaTit(d)} · ${d.fecha < t0 ? "era" : "se paga"} ${relD(d.fecha)}`));
@@ -341,6 +345,19 @@ function avisosHoy() { const t0 = today(), cm = curM(), lim = addD(t0, 3), out =
 //</calculos>
 
 // ---------- utilidades de interfaz ----------
+// aplica mayus() a todo lo que se muestra, también a lo que escribes en minúscula; no cambia lo guardado
+function mayusEn(raiz) { const w = document.createTreeWalker(raiz, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {acceptNode:n => n.nodeType === 1 && /^(svg|script|style|textarea|input)$/i.test(n.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  let n, bloque = null, inicio = true;
+  while ((n = w.nextNode())) { if (n.nodeType === 1) { if (n.tagName === "BR") inicio = true; continue; }
+    if (!n.data.trim()) continue;
+    let b = n.parentElement; while (b !== document.body && getComputedStyle(b).display === "inline") b = b.parentElement;
+    if (b !== bloque) { bloque = b; inicio = !b.matches(".val > small"); }
+    const t = mayus(n.data, inicio); if (t !== n.data) n.data = t;
+    inicio = /[.·]\s+$/.test(t); } }
+new MutationObserver(ms => { const s = new Set();
+  ms.forEach(m => { let e = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!e || !e.isConnected || e.closest("svg")) return; while (e !== document.body && getComputedStyle(e).display === "inline") e = e.parentElement; s.add(e); });
+  s.forEach(e => { for (let p = e.parentElement; p; p = p.parentElement) if (s.has(p)) return; mayusEn(e); }); }).observe(document.body, {childList:true, characterData:true, subtree:true});
+mayusEn(document.body);
 let toastT;
 function toast(msg) { const e = $("toast"); e.textContent = msg; e.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => e.style.display = "none", 2600); }
 function note(msg) { const n = $("notice"); n.textContent = msg; n.classList.toggle("show", !!msg); }

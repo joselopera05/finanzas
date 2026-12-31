@@ -19,7 +19,7 @@ function calculos() {
 const TIPOS = [["tope","PRESUPUESTO","PRESUPUESTO"],["fondo","APARTAR PARA EL FONDO","APARTAR PARA EL FONDO"],["cobro","POR COBRAR","POR COBRAR"],["semanal","PLATA SEMANAL","PLATA SEMANAL"],["deuda","DEUDA POR PAGAR","DEUDAS POR PAGAR"],["pago","PAGO MENSUAL","PAGOS MENSUALES"]];
 function mensajes(avisos) {
   return TIPOS.map(([k, uno, varios]) => { const l = avisos.filter(a => a.tipo === k).map(a => a.r.length > 110 ? a.r.slice(0, 109) + "…" : a.r); if (!l.length) return null;
-    return {titulo:l.length === 1 ? uno : varios, texto:l.slice(0, 5).concat(l.length > 5 ? [`y ${l.length - 5} más`] : []).join("\n")}; }).filter(Boolean);
+    return {titulo:l.length === 1 ? uno : varios, texto:l.slice(0, 5).concat(l.length > 5 ? [`Y ${l.length - 5} más`] : []).join("\n")}; }).filter(Boolean);
 }
 const NOCHE = {titulo:"REGISTRA TUS GASTOS", texto:"Hoy no has anotado nada. Si no gastaste, marca “Hoy no gasté”."};
 // pendientes inventados para ver como llegan los recordatorios, sin tocar los registros
