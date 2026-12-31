@@ -16,9 +16,9 @@ function calculos() {
   return new Function('"use strict";' + m[1] + "\nreturn (datos, config) => { S = datos; C = mergeConfig(config); return avisosHoy(); };")();
 }
 const NOMBRES = {pago:["pago mensual","pagos mensuales"], deuda:["deuda","deudas"], cobro:["cobro","cobros"], fondo:["ahorro por apartar","ahorros por apartar"], tope:["tope de presupuesto","topes de presupuesto"]};
-function texto(avisos) {
+function mensaje(avisos) {
   const p = Object.entries(NOMBRES).map(([k, [uno, varios]]) => { const n = avisos.filter(a => a.tipo === k).length; return n ? `${n} ${n === 1 ? uno : varios}` : ""; }).filter(Boolean);
-  return p.length ? `Tienes por revisar: ${p.length > 1 ? p.slice(0, -1).join(", ") + " y " + p[p.length - 1] : p[0]}.` : "";
+  return p.length ? {titulo:avisos.length === 1 ? "Tienes 1 pendiente" : `Tienes ${avisos.length} pendientes`, texto:`${p.length > 1 ? p.slice(0, -1).join(", ") + " y " + p[p.length - 1] : p[0]}. Toca para revisar.`} : null;
 }
 function conectar() {
   if (process.env.FIRESTORE_EMULATOR_HOST) return initializeApp({projectId:"demo-fin"});
@@ -45,10 +45,10 @@ async function main() {
     if (!disp.length) continue;
     const datos = {};
     await Promise.all(COLS.map(async c => { datos[c] = (await u.collection(c).get()).docs.map(d => ({...d.data(), id:d.id})); }));
-    const msg = texto(revisar(datos, (await u.get()).data())) || (manual ? "Prueba: los recordatorios funcionan. No tienes nada pendiente." : "");
+    const msg = mensaje(revisar(datos, (await u.get()).data())) || (manual ? {titulo:"Recordatorio de prueba", texto:"Todo funciona. No tienes nada pendiente."} : null);
     if (!msg) continue;
     for (const d of disp) {
-      try { await webpush.sendNotification(JSON.parse(d.data().sub), JSON.stringify({texto:msg}), {vapidDetails:{subject:SITIO, ...k}, TTL:43200, urgency:"high", timeout:20000}); enviados++; }
+      try { await webpush.sendNotification(JSON.parse(d.data().sub), JSON.stringify(msg), {vapidDetails:{subject:SITIO, ...k}, TTL:43200, urgency:"high", timeout:20000}); enviados++; }
       catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await d.ref.delete(); else { fallos++; console.log("Un envio fallo. Codigo:", e.statusCode || "sin respuesta"); } }
     }
   }
@@ -57,4 +57,4 @@ async function main() {
   if (fallos && !enviados) throw new Aviso("No se pudo enviar a ningun dispositivo.");
 }
 if (require.main === module) main().then(() => process.exit(0), e => { console.error(e instanceof Aviso ? e.message : "Error al conectar con Firebase. Codigo: " + (e && e.code || "desconocido")); process.exit(1); });
-module.exports = {calculos, texto};
+module.exports = {calculos, mensaje};
