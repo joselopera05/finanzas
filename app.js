@@ -1254,8 +1254,8 @@ function csv() {
 }
 
 // ---------- render general ----------
-// el + grande solo sale en Presupuesto y Compras; en las demás pestañas cada cuadro tiene su propio +
-const FAB = {pres:["Definir topes", () => abrirTopes()], compras:["Agregar idea de compra", () => openCompra(null)]};
+// el + grande solo sale en Compras; en las demás pestañas cada cuadro tiene su propio botón
+const FAB = {compras:["Agregar idea de compra", () => openCompra(null)]};
 function render() {
   document.body.dataset.epoca = C.modo; $("epoca-ico").innerHTML = C.modo === "semestre" ? IC.book : IC.sun; $("epoca-btn").title = "Estoy en " + MODOL[C.modo] + ". Toca para cambiar.";
   $("epoca-btn").setAttribute("aria-label", "Estoy en " + MODOL[C.modo] + ". Toca para cambiar."); renderKstrip(); renderPres(); if (!$("sh-epocas").classList.contains("hide")) renderEpList();
