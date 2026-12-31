@@ -1371,3 +1371,12 @@ body:is(.sin-sesion,.espera)>.tuerca{display:none!important}
 #view-hoy .debt-box{padding:6px 8px}#view-hoy .debt-box b{font-size:12px;line-height:1.3}
 #view-hoy .bento > .sem-card:has(.sem-fold[open]),#view-hoy .bento > .dc-card:has(+ .sem-card .sem-fold[open]){grid-column:1/-1}
 }
+/* color del logo en la pestana elegida y en el + flotante, como en Conduccion */
+#fab{background:linear-gradient(180deg,#1E8F57,#0B5533)!important;color:#fff!important;box-shadow:0 8px 24px rgba(11,85,51,.34),0 2px 6px rgba(0,0,0,.14)!important}
+@media (max-width:859px){
+  nav.tabs-bottom{--v-lente:linear-gradient(180deg,rgba(30,143,87,.94),rgba(11,85,51,.92))}
+  html[data-theme="dark"] nav.tabs-bottom{--v-lente:linear-gradient(180deg,rgba(42,163,103,.92),rgba(18,110,67,.92))}
+  .lente::before{box-shadow:inset 1px 1px 1px -.5px rgba(255,255,255,.55),inset -1px -1px 1px -.5px rgba(255,255,255,.3),0 2px 6px rgba(0,0,0,.18)}
+  nav.tabs-bottom button[aria-selected="true"]{color:#fff!important}
+  nav.tabs-bottom.desliza button[aria-selected="true"]{color:var(--ink)!important}nav.tabs-bottom.desliza button.bajo{color:#fff!important}
+}
