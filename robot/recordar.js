@@ -20,6 +20,9 @@ function mensaje(avisos) {
   const p = Object.entries(NOMBRES).map(([k, [uno, varios]]) => { const n = avisos.filter(a => a.tipo === k).length; return n ? `${n} ${n === 1 ? uno : varios}` : ""; }).filter(Boolean);
   return p.length ? {titulo:avisos.length === 1 ? "Tienes 1 pendiente" : `Tienes ${avisos.length} pendientes`, texto:`${p.length > 1 ? p.slice(0, -1).join(", ") + " y " + p[p.length - 1] : p[0]}. Toca para revisar.`} : null;
 }
+// una deuda inventada para ver como llega el recordatorio, sin tocar los registros
+function ejemplo() { const h = new Date(), p = n => String(n).padStart(2, "0");
+  return {...Object.fromEntries(COLS.map(c => [c, []])), deudas:[{id:"ejemplo", ref:"Ejemplo", monto:50000, fecha:`${h.getFullYear()}-${p(h.getMonth() + 1)}-${p(h.getDate())}`}]}; }
 function conectar() {
   if (process.env.FIRESTORE_EMULATOR_HOST) return initializeApp({projectId:"demo-fin"});
   if (!process.env.FIREBASE_LLAVE) throw new Aviso("Falta el secreto FIREBASE_LLAVE en GitHub.");
@@ -43,8 +46,9 @@ async function main() {
     await u.collection("robot").doc("estado").set({clave:k.publicKey, ultima:Date.now()});
     const disp = (await u.collection("dispositivos").get()).docs; dispositivos += disp.length;
     if (!disp.length) continue;
-    const datos = {};
-    await Promise.all(COLS.map(async c => { datos[c] = (await u.collection(c).get()).docs.map(d => ({...d.data(), id:d.id})); }));
+    let datos = {};
+    if (manual && process.env.EJEMPLO === "true") datos = ejemplo();
+    else await Promise.all(COLS.map(async c => { datos[c] = (await u.collection(c).get()).docs.map(d => ({...d.data(), id:d.id})); }));
     const msg = mensaje(revisar(datos, (await u.get()).data())) || (manual ? {titulo:"Recordatorio de prueba", texto:"Todo funciona. No tienes nada pendiente."} : null);
     if (!msg) continue;
     for (const d of disp) {
@@ -57,4 +61,4 @@ async function main() {
   if (fallos && !enviados) throw new Aviso("No se pudo enviar a ningun dispositivo.");
 }
 if (require.main === module) main().then(() => process.exit(0), e => { console.error(e instanceof Aviso ? e.message : "Error al conectar con Firebase. Codigo: " + (e && e.code || "desconocido")); process.exit(1); });
-module.exports = {calculos, mensaje};
+module.exports = {calculos, mensaje, ejemplo};

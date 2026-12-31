@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "57 12 * * *" # 7:57 a. m. en Colombia; GitHub puede retrasarlo
   workflow_dispatch:
+    inputs:
+      ejemplo:
+        description: Enviar un ejemplo con una deuda inventada
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency: recordatorios
@@ -25,4 +30,5 @@ jobs:
       - run: node recordar.js
         working-directory: robot
         env:
+          EJEMPLO: ${{ inputs.ejemplo }}
           FIREBASE_LLAVE: ${{ secrets.FIREBASE_LLAVE }}
