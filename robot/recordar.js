@@ -34,7 +34,8 @@ function mensajes(avisos) {
 const NOCHE = {titulo:"REGISTRA TUS GASTOS", texto:"Hoy no has anotado nada. Si no gastaste, marca “Hoy no gasté”."};
 // pendientes inventados para ver como llegan los recordatorios, sin tocar los registros
 function ejemplo() { const h = new Date(), p = n => String(n).padStart(2, "0"), hoy = `${h.getFullYear()}-${p(h.getMonth() + 1)}-${p(h.getDate())}`;
-  return {...Object.fromEntries(COLS.map(c => [c, []])), movs:[{id:"e4", tipo:"ingreso", fuente:"Plata semanal", monto:100000, fecha:hoy}, {id:"e5", tipo:"gasto", cat:"comida", monto:85000, fecha:hoy}], fijos:[{id:"e1", nombre:"Claude", monto:62000, dia:h.getDate()}], cobros:[{id:"e2", persona:"Ana", monto:20000, fechaEsperada:hoy}], deudas:[{id:"e3", quien:"Carlos", monto:50000, fecha:hoy}]}; }
+  return {...Object.fromEntries(COLS.map(c => [c, []])), movs:[{id:"e4", tipo:"ingreso", fuente:"Plata semanal", monto:100000, fecha:hoy}, {id:"e5", tipo:"gasto", cat:"comida", monto:85000, fecha:hoy}, {id:"e6", tipo:"gasto", cat:"salidas", monto:130000, plata:"otra", fecha:hoy}], fijos:[{id:"e1", nombre:"Claude", monto:62000, dia:h.getDate()}], cobros:[{id:"e2", persona:"Ana", monto:20000, fechaEsperada:hoy}], deudas:[{id:"e3", quien:"Carlos", monto:50000, fecha:hoy}]}; }
+const TOPES_EJ = {comida:100000, salidas:100000}, CONFIG_EJ = {pres:{vacaciones:TOPES_EJ, semestre:TOPES_EJ}};
 function conectar() {
   if (process.env.FIRESTORE_EMULATOR_HOST) return initializeApp({projectId:"demo-fin"});
   if (!process.env.FIREBASE_LLAVE) throw new Aviso("Falta el secreto FIREBASE_LLAVE en GitHub.");
@@ -59,7 +60,7 @@ async function main() {
   const manual = process.env.GITHUB_EVENT_NAME === "workflow_dispatch";
   const turno = manual ? "" : HORARIOS[process.env.HORARIO];
   if (!manual && !turno) throw new Aviso("Este horario no esta en la lista HORARIOS.");
-  const noche = turno === "noche", esEjemplo = manual && process.env.EJEMPLO === "true";
+  const noche = turno === "noche", ej = manual && process.env.EJEMPLO || "no", esEjemplo = ej !== "no";
   if (noche && new Date().getHours() < 12) { console.log("El aviso de la noche llego despues de medianoche: se omite."); return; }
   const db = getFirestore(conectar()), k = await firma(db), revisar = calculos();
   const usuarios = await db.collection("usuarios").listDocuments();
@@ -72,9 +73,9 @@ async function main() {
     let datos = {};
     if (esEjemplo) datos = ejemplo();
     else await Promise.all(COLS.map(async c => { datos[c] = (await u.collection(c).get()).docs.map(d => ({...d.data(), id:d.id})); }));
-    const hoy = revisar(datos, (await u.get()).data()), topes = turno === "tope" ? await topesNuevos(u, hoy.avisos) : null;
-    const msgs = noche ? (hoy.anoto ? [] : [NOCHE]) : mensajes(topes ? topes.nuevos : hoy.avisos.filter(a => !turno || a.tipo === turno));
-    if (esEjemplo) msgs.unshift(NOCHE);
+    const hoy = revisar(datos, esEjemplo ? CONFIG_EJ : (await u.get()).data()), topes = turno === "tope" ? await topesNuevos(u, hoy.avisos) : null;
+    const msgs = noche ? (hoy.anoto ? [] : [NOCHE]) : mensajes(topes ? topes.nuevos : hoy.avisos.filter(a => (!turno || a.tipo === turno) && (ej !== "presupuesto" || a.tipo === "tope")));
+    if (ej === "todos") msgs.unshift(NOCHE);
     if (!msgs.length && manual) msgs.push({titulo:"RECORDATORIO DE PRUEBA", texto:"Todo funciona. No tienes nada pendiente."});
     if (!msgs.length) { if (topes) await topes.guardar(); continue; }
     const antesDe = enviados;

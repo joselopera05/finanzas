@@ -13,8 +13,9 @@ on:
     inputs:
       ejemplo:
         description: Enviar un ejemplo con pendientes inventados
-        type: boolean
-        default: false
+        type: choice
+        options: ["no", todos, presupuesto]
+        default: "no"
 permissions:
   contents: read
 concurrency: recordatorios
