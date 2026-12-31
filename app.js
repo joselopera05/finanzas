@@ -1254,11 +1254,13 @@ function csv() {
 }
 
 // ---------- render general ----------
+// el + grande agrega lo de la pestaña abierta (en Hoy están los botones de arriba; en Análisis no hay nada que agregar)
+const FAB = {gastos:["Agregar gasto", () => openGasto(null)], ingresos:["Agregar ingreso", () => openIngreso(null)], pres:["Definir topes", () => abrirTopes()], ahorro:["Agregar ahorro", () => openAhorro(null)], compras:["Agregar idea de compra", () => openCompra(null)]};
 function render() {
   document.body.dataset.epoca = C.modo; $("epoca-ico").innerHTML = C.modo === "semestre" ? IC.book : IC.sun; $("epoca-btn").title = "Estoy en " + MODOL[C.modo] + ". Toca para cambiar.";
   $("epoca-btn").setAttribute("aria-label", "Estoy en " + MODOL[C.modo] + ". Toca para cambiar."); renderKstrip(); renderPres(); if (!$("sh-epocas").classList.contains("hide")) renderEpList();
   renderHoy(); renderGastos(); renderIngresos(); renderCompras(); renderAhorro(); renderPanel();
-  $("fab").classList.toggle("hide", view === "hoy"); chipNube(); contar();
+  $("fab").classList.toggle("hide", !FAB[view]); if (FAB[view]) { $("fab").setAttribute("aria-label", FAB[view][0]); $("fab").title = FAB[view][0]; } $("sec-open").classList.toggle("hide", view !== "compras"); chipNube(); contar();
 }
 
 function showView(v) {
@@ -1923,7 +1925,7 @@ document.addEventListener("click", async e => {
   const ce = e.target.closest("[data-cajaedit]"); if (ce) { const c = S.caja.find(q => q.id === ce.dataset.cajaedit); if (c) openCaja(c.tipo, c); return; }
   const nw = e.target.closest("[data-new]"); if (nw) { const k = nw.dataset.new;
     ({gasto:() => openGasto(null), ingreso:() => openIngreso(null), compra:() => openCompra(null), ahorro:() => openAhorro(null), cobro:() => openCobro(null), fijo:() => openFijo(null), pendiente:() => openPend(null)})[k](); return; }
-  if (e.target.closest("#fab")) { openSheet("sh-nuevo"); return; }
+  if (e.target.closest("#fab")) { FAB[view][1](); return; }
   const mv = e.target.closest("[data-mov]"); if (mv) { const x = S.movs.find(m => m.id === mv.dataset.mov); if (!x) return; if (x.tipo === "gasto") openGasto(x); else if (x.tipo === "ingreso") openIngreso(x); else openAhorro(x); return; }
   const api = e.target.closest("[data-apartei]"); if (api) { const x = S.movs.find(m => m.id === api.dataset.apartei); if (!x || !store || ingMov(x)) return; api.disabled = true;
     try { if (!await apartarIng(x)) api.disabled = false; } catch (er) { api.disabled = false; } return; }

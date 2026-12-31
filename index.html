@@ -12,8 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script src="tema.js?v=33"></script>
-<link rel="stylesheet" href="styles.css?v=33">
+<script src="tema.js?v=34"></script>
+<link rel="stylesheet" href="styles.css?v=34">
 </head>
 <body data-view="hoy">
 <main id="login" class="card"><h1>Finanzas</h1>
@@ -216,10 +216,6 @@
   <section id="view-compras" class="view" aria-label="Ideas de compra">
     <div class="bento">
       <div class="kpis k3 s12" id="cp-kpis"></div>
-      <div class="cp-bar s12">
-        <button class="ico btn" type="button" data-new="compra" aria-label="Agregar idea de compra" title="Agregar idea de compra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-        <button class="ico btn ghost" type="button" id="sec-open" aria-label="Secciones" title="Secciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-      </div>
       <div class="card s12 acc-card" id="cp-acc"></div>
     </div>
   </section>
@@ -282,6 +278,7 @@
   </section>
 </div>
 
+<button class="hide" type="button" id="sec-open" aria-label="Secciones" title="Secciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <button id="fab" type="button" aria-label="Registrar algo" class="hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <nav class="tabs-bottom" aria-label="Secciones">
@@ -400,21 +397,6 @@
 </div>
 
 <!-- hoja: elegir qué registrar -->
-<div class="sheet hide" id="sh-nuevo" role="dialog" aria-modal="true" aria-labelledby="n-title">
-  <div class="card sheet-in">
-    <div class="sh-head"><h2 id="n-title">¿Qué quieres registrar?</h2><button class="x-btn" type="button" data-close aria-label="Cerrar">×</button></div>
-    <div class="pick">
-      <button type="button" data-new="gasto" style="background:var(--durazno)"><b>Gasto</b><span>Algo que pagaste</span></button>
-      <button type="button" data-new="ingreso" style="background:var(--menta)"><b>Ingreso</b><span>Plata que te entró</span></button>
-      <button type="button" data-new="compra" style="background:var(--lavanda)"><b>Idea de compra</b><span>Algo que quieres comprar a futuro</span></button>
-      <button type="button" data-new="cobro" style="background:var(--cielo)"><b>Por cobrar</b><span>Plata que te deben</span></button>
-      <button type="button" data-new="ahorro" style="background:var(--arena)"><b>Ahorro</b><span>Al fondo o para algo específico</span></button>
-      <button type="button" data-new="pendiente" style="background:var(--soft)"><b>Pendiente</b><span>Algo que no se te puede olvidar</span></button>
-      <button type="button" data-new="fijo" style="background:var(--rosa)"><b>Pago mensual</b><span>Suscripción, crédito, servicio</span></button>
-    </div>
-  </div>
-</div>
-
 <!-- hoja: gasto -->
 <div class="sheet hide" id="sh-gasto" role="dialog" aria-modal="true" aria-labelledby="g-title">
   <div class="card sheet-in">
@@ -634,8 +616,8 @@
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-auth-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
-<script src="config.js?v=33"></script>
-<script src="app.js?v=33"></script>
+<script src="config.js?v=34"></script>
+<script src="app.js?v=34"></script>
 
 </body>
 </html>
