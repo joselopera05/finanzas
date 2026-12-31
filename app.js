@@ -602,9 +602,9 @@ function renderKstrip() {
   const cab = (ic, lab) => `<div class="lab"><i>${ic}</i>${lab}</div>`, uso = t.ing ? Math.round(t.gas / t.ing * 100) : 0;
   const mini = (tipo, v, ic, lab, val, foot) => `<button type="button" class="ks mini ${tipo}" data-goview="${v}">${cab(ic, lab)}<div class="val">${val}</div>${foot}${miniSVG(tipo)}</button>`;
   const t0 = today(), sg = (C.sinGasto || []).includes(t0), gastoHoy = S.movs.some(x => x.tipo === "gasto" && x.fecha === t0);
-  const html = `<div class="ks saldo" style="--kc:var(--blue)"><div class="sd-i">${cab(IC.wallet, "Saldo del mes")}<div class="val${t.disp < 0 ? " neg" : ""}">${money(t.disp)}</div>${pct(t.disp, p.disp)}</div>
+  const html = `<div class="sd-row"><div class="ks saldo" style="--kc:var(--blue)"><div class="sd-i">${cab(IC.wallet, "Saldo del mes")}<div class="val${t.disp < 0 ? " neg" : ""}">${money(t.disp)}</div>${pct(t.disp, p.disp)}</div>
       ${t.ing ? `<div class="sd-u"><div class="sd-t"><span>Gastaste</span><b>${uso}% de lo que te entró</b></div><div class="progress"><i style="width:${Math.min(100, uso)}%;background:var(--${uso > 100 ? "red" : "blue"})"></i></div></div>` : ""}
-      ${gastoHoy ? "" : `<button type="button" class="no-g" id="no-gaste" aria-pressed="${sg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Hoy no gasté</button>`}</div>`
+</div>${gastoHoy ? "" : `<div class="ks ng-c"><button type="button" class="no-g" id="no-gaste" aria-pressed="${sg}" aria-label="Hoy no gasté"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span>Hoy no gasté</span></div>`}</div>`
     + mini("ingreso", "ingresos", IC.up, "Ingresos", money(t.ing), pct(t.ing, p.ing)) + mini("gasto", "gastos", IC.down, "Gastos", money(t.gas), pct(t.gas, p.gas, true));
   if (html !== ksHTML) $("kstrip").innerHTML = ksHTML = html; // sin cambios no se repite la animacion
 }
